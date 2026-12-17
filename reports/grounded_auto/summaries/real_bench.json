@@ -1,0 +1,34 @@
+{
+  "n": 200,
+  "correct": 157,
+  "accuracy": 0.785,
+  "route_counts": {
+    "strong_fallback": 162,
+    "verified_math": 38
+  },
+  "per_category": {
+    "classification": {
+      "n": 40,
+      "correct": 39
+    },
+    "code": {
+      "n": 40,
+      "correct": 32
+    },
+    "grounded_qa": {
+      "n": 40,
+      "correct": 30
+    },
+    "knowledge": {
+      "n": 40,
+      "correct": 24
+    },
+    "math": {
+      "n": 40,
+      "correct": 32
+    }
+  },
+  "avg_latency_ms": 4383.229,
+  "avg_prompt_tokens": 180.18,
+  "avg_completion_tokens": 32.315
+}

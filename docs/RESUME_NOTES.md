@@ -1,5 +1,9 @@
 # Resume Notes — LLM Inference Gateway Project
 
+## LATEST UPDATE — Grounded Auto, strong-only mode, Qwen3 comparison
+
+Implemented GroundedAutoService with task-family classifier (TF-IDF, real_dev500; OOF100%, benchmark99%): math→verified code-execution, fenced code→python_snippet, knowledge→RAG citation audit/fallback, else always-strong. Frozen real_bench_200:157/200=78.5% vs strong70.5% (+8pts); routes verified_math38, fallback162; math32/40=80% vs strong35%. Added strong-only quality config/launcher (one Qwen2.5-14B Q5_K_M, context12288,2 slots, gateway8000; VRAM dedicated~12.92GiB). Compared Qwen3-14B Q4_K_M:145/200=72.5% vs old141/200=70.5% but regressed knowledge/classification and verified-math examples; decision keep Qwen2.5, old model not deleted. Candidate remains local alternative. Docs docs/GROUNDED_AUTO.md, reports/grounded_auto, reports/model_compare. Tests94.
+
 ## LATEST UPDATE — RAG knowledge and verified math/code tools
 
 Added local RAG: 93 Wikipedia intro extracts (~238k chars), BM25 chunk retrieval, top-3 grounded answers with [doc-id] citations, standalone scripts/rag_ask.py, and knowledge_search agent tool. RAG demo12/12 retrieval hit@3, 12/12 citations, keyword baseline and RAG both12/12 (simple facts baseline already knew; demonstrates grounding not accuracy gain). Added verified tools: math workflow asks strong model for safe Python snippet, executes via restricted safe_python_snippet, retries invalid code; scored33/40=82.5% on frozen GSM8K math subset vs strong35% (verified rate95%, avg7.98s). Verified code tracing executes exact fenced snippet; 20/20=100% vs strong50%. Files docs/RAG_AND_VERIFIED_TOOLS.md, reports/rag, reports/verified. Tests now92. Limitations: corpus small/lexical, not proof checker, arbitrary code generation not covered. Fine-tuning not started.

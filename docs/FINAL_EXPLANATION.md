@@ -156,3 +156,8 @@ Built real_dev_500 from separate public splits (GSM8K train, SQuAD v2 train, MML
 ## UPDATE — RAG and verified math/code tools
 
 Added local BM25 RAG over93 Wikipedia intro extracts with source URLs and [doc-id] citations (scripts/rag_ask.py, knowledge_search agent tool). Demo12/12 retrieval/citations; baseline and RAG both12/12 on simple facts. Added verified math workflow: strong model writes safe Python code, restricted interpreter executes it, retry on error; scored33/40=82.5% on realistic GSM8K subset vs strong35%. Verified code tracing runs exact fenced snippet;20/20=100% vs strong50%. Avg math latency7.98s, verified rate95%. See docs/RAG_AND_VERIFIED_TOOLS.md and reports/rag, reports/verified. No fine-tuning.
+
+
+## UPDATE — Grounded Auto, strong-only mode, model comparison
+
+GroundedAutoService uses a task-family classifier (99% frozen benchmark accuracy) to route math to verified code execution, code tracing to python_snippet, knowledge to RAG with citation audit, and everything else to always-strong fallback. Frozen real_bench_200:157/200=78.5% vs always-strong141/200=70.5%, math32/40 vs14/40. Added strong-only quality mode: one Qwen2.5-14B Q5_K_M server context12288,2 slots + gateway8000; gateway API/caching/streaming/metrics still work, only small/medium aliases/routers disabled. Compared Qwen3-14B Q4_K_M:145/200=72.5% vs old141/200=70.5%, but regressed knowledge/classification and verified math examples, so kept Qwen2.5 and did not delete old model. Candidate remains local. See docs/GROUNDED_AUTO.md, reports/grounded_auto/README.md, reports/model_compare/README.md.

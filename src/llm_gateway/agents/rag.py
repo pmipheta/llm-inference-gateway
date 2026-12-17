@@ -52,3 +52,14 @@ class RagService:
             prompt_tokens=int(reply.usage.get("prompt_tokens", 0)), completion_tokens=int(reply.usage.get("completion_tokens", 0)),
             latency_ms=reply.latency_ms,
         )
+
+
+def audit_citations(answer: str, sources: list[dict[str, Any]]) -> dict[str, Any]:
+    """Check that bracket citations reference retrieved document ids."""
+    import re
+
+    cited = re.findall(r"\[([a-zA-Z0-9_-]+)\]", answer)
+    valid_ids = {str(source["id"]) for source in sources}
+    valid = [item for item in cited if item in valid_ids]
+    invalid = [item for item in cited if item not in valid_ids]
+    return {"cited_ids": sorted(set(cited)), "valid_ids": sorted(set(valid)), "invalid_ids": sorted(set(invalid)), "valid": bool(valid) and not invalid}

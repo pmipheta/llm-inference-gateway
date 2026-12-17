@@ -63,3 +63,27 @@ def test_verified_math_executes_model_written_code_and_retries_failed_code():
     assert result.verified is True and result.answer == "48"
     assert result.attempts == 2
     assert len(fake.calls) == 2
+
+
+def test_citation_audit_accepts_valid_and_rejects_unknown_sources():
+    from llm_gateway.agents.rag import audit_citations
+
+    sources = [{"id": "doc-photo"}, {"id": "doc-mars"}]
+    good = audit_citations("Photosynthesis uses light [doc-photo].", sources)
+    assert good["valid"] is True and good["valid_ids"] == ["doc-photo"]
+    bad = audit_citations("A claim [doc-fake].", sources)
+    assert bad["valid"] is False and bad["invalid_ids"] == ["doc-fake"]
+
+
+def test_task_family_classifier_routes_realistic_dev_prompts():
+    from llm_gateway.agents.grounded_auto import TaskFamilyClassifier
+
+    classifier = TaskFamilyClassifier()
+    examples = {
+        "math": "Solve this math word problem. Return only the final numeric answer, with no explanation.\n\nA box has 12 rows of 4 items.",
+        "classification": "Classify the customer message into exactly one label: billing, technical, account, or shipping.\nReturn only the label.\n\nMessage: My card was declined.",
+        "knowledge": "Answer this multiple-choice question. Return only the single letter A, B, C, or D.\n\nWhich of the following is a planet?\nA. Sun\nB. Mars\nC. Moon\nD. Star",
+    }
+    for expected, prompt in examples.items():
+        family, confidence = classifier.predict(prompt)
+        assert family == expected and confidence > 0.5

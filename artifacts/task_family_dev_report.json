@@ -1,0 +1,21 @@
+{
+  "n": 500,
+  "labels": {
+    "math": 100,
+    "grounded_qa": 100,
+    "knowledge": 100,
+    "classification": 100,
+    "code": 100
+  },
+  "selected_C": 1.0,
+  "oof_accuracy": 1.0,
+  "classes": [
+    "classification",
+    "code",
+    "grounded_qa",
+    "knowledge",
+    "math"
+  ],
+  "generated_at_utc": "2026-12-17T17:22:43.243325+00:00",
+  "artifact": "configs/task_family_v1.joblib"
+}

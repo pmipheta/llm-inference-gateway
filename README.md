@@ -4,7 +4,7 @@
 
 A production-minded, portfolio-ready **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
 
-Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths work:** native ROCm/PyTorch and faster llama.cpp Vulkan. Current Vulkan setup is an **optimized Option B three-tier stack**: small Qwen2.5-0.5B Q4_K_M, medium Qwen2.5-3B Q4_K_M, strong Qwen2.5-14B Q5_K_M. After evaluation on a frozen 200-item realistic public benchmark, the **quality-first default is always-strong**: 70.5% vs rules 69.5%, learned_v2 69.0%, learned_v3 55.5%, learned_v3_quality 70.0%, new realistic-dev learned_v4 69.5%, real-dev calibrated confidence cascades 68.5%. Synthetic 100-prompt results had favored learned_v2 (81% at 275 ms) but did not generalize. A realistic 500-example dev set from separate public splits is in eval/datasets/real_dev_500.jsonl. See [docs/REALISTIC_BENCHMARK.md](docs/REALISTIC_BENCHMARK.md), [reports/real_bench/README.md](reports/real_bench/README.md), [reports/real_dev/README.md](reports/real_dev/README.md), [docs/ROUTER_V3.md](docs/ROUTER_V3.md), [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md), [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md), and the historical [CPU-fallback report](reports/cpu_fallback/REPORT.md).
+Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths work:** native ROCm/PyTorch and faster llama.cpp Vulkan. Current Vulkan setup is an **optimized Option B three-tier stack**: small Qwen2.5-0.5B Q4_K_M, medium Qwen2.5-3B Q4_K_M, strong Qwen2.5-14B Q5_K_M. After evaluation on a frozen 200-item realistic public benchmark, the **quality-first default is always-strong**: 70.5% vs rules 69.5%, learned_v2 69.0%, learned_v3 55.5%, learned_v3_quality 70.0%, new realistic-dev learned_v4 69.5%, real-dev calibrated confidence cascades 68.5%. Synthetic 100-prompt results had favored learned_v2 (81% at 275 ms) but did not generalize. A realistic 500-example dev set from separate public splits is in eval/datasets/real_dev_500.jsonl. Current live quality-first mode is **strong-only**: one Qwen2.5-14B Q5_K_M server with context12288 + gateway; Grounded Auto reached78.5% on the frozen benchmark. See [docs/REALISTIC_BENCHMARK.md](docs/REALISTIC_BENCHMARK.md), [reports/real_bench/README.md](reports/real_bench/README.md), [reports/real_dev/README.md](reports/real_dev/README.md), [docs/ROUTER_V3.md](docs/ROUTER_V3.md), [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md), [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md), and the historical [CPU-fallback report](reports/cpu_fallback/REPORT.md).
 
 ## CURRENT WORKING GPU SETUP — quick start
 
@@ -59,6 +59,12 @@ With model `auto`, the quality-first default is **always-strong** after realisti
 ### Realistic external benchmark (new)
 
 A frozen 200-item benchmark from public datasets — GSM8K math, SQuAD v2 grounded QA, MMLU knowledge, Banking77 classification, and HumanEval code graded by unit tests — is available in eval/datasets/real_bench_200.jsonl. On this benchmark always-strong scored **70.5%**, rules **69.5%**, learned_v2 **69.0%**, learned_v3 **55.5%**, learned_v3_quality **70.0%**, and a logprob confidence-cascade prototype **66.5%**. The synthetic router gains did not generalize to realistic public tasks. Default remains learned_v2 pending realistic development data. Details: [docs/REALISTIC_BENCHMARK.md](docs/REALISTIC_BENCHMARK.md) and [reports/real_bench/README.md](reports/real_bench/README.md). GitHub Actions CI is configured in .github/workflows/ci.yml.
+
+### Grounded Auto and strong-only quality mode (new)
+
+- **Grounded Auto:** task-family dispatcher routes math to verified code execution, code tracing to python_snippet, knowledge to cited RAG, else always-strong fallback. Frozen real_bench_200: **157/200 = 78.5%** vs always-strong70.5%. Run scripts/grounded_auto.py "question".
+- **Strong-only mode:** scripts/start_strong_only_product.ps1 runs only the chosen strong 14B model (Qwen2.5 Q5_K_M) with context12288,2 slots + gateway8000. Gateway features still work; small/medium aliases/routers disabled. Stop with scripts/stop_strong_only_product.ps1.
+- **Model comparison:** Qwen3-14B Q4_K_M scored72.5% vs old Qwen2.5 Q5_K_M70.5% on frozen benchmark, but regressed knowledge/classification and verified-math examples; old model kept. Details: [docs/GROUNDED_AUTO.md](docs/GROUNDED_AUTO.md), reports/grounded_auto/README.md, reports/model_compare/README.md.
 
 ### RAG knowledge and verified math/code tools (new)
 
@@ -326,7 +332,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 92 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 94 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 
