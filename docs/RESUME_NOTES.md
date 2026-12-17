@@ -1,5 +1,12 @@
 # Resume Notes — LLM Inference Gateway Project
 
+## LATEST UPDATE — router v3 trained on 1,250 questions; honest held-out result
+
+Generated 1,000 new dev-only questions (200 per category; 1,000 unique, no overlap with frozen test), collected 3,000 new real GPU outcomes with zero errors, and trained router v3 on 1,250 total examples. New 1,000 accuracy: small51.5%, medium72.6%, strong83.3%. Combined OOF baselines: small51.36%, medium72.08%, strong82.80%, rules77.04%. New trainer option --selection-objective quality. Two v3 variants:
+- learned_v3 latency-selected (text TF-IDF, C0.5, gate0.65): OOF82.24%/153.2ms, held-out 78% / 134.5ms, uses small35/medium12/strong53. Beats rules by4 points and is 51% lower avg latency than v2, but 3 points below v2/strong.
+- learned_v3_quality max-OOF (text C4.0, gate0.95): OOF83.04%/230.4ms, held-out81% / 290.6ms, p95991ms; matches accuracy but v2 dominates (81% /275.5ms, p95323ms). Not default.
+Conclusion: more data did NOT improve best held-out accuracy. learned_v2 remains default quality-first router. learned_v3 optional efficient option route:learned_v3. Fine-tuning not started. New docs: docs/ROUTER_V3.md, reports/router_v3/README.md. Artifacts configs/router_learned_v3*.joblib. No new tests beyond86 existing; full suite/ruff pass.
+
 ## LATEST UPDATE — quality-first agent team layer
 
 Built a planner → strong workers → independent reviewer orchestration layer above the gateway. It uses Pydantic task contracts (objective, inputs, constraints, acceptance criteria, tool allow-list, budget), bounded retries (max1 review/revision round), structured AgentResult/ReviewResult validation, a quality-first strong-worker floor, strong escalation for empty results, and a strict reviewer that independently checks exact formats. Safe reusable tools: AST calculator, policy lookup from approved support policies, restricted Python snippet interpreter for code tracing (blocks imports/attributes/while/files). SQLite logs every run/step; approved runs become lexical episodic memory.

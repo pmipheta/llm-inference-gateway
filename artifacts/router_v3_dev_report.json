@@ -1,0 +1,3179 @@
+{
+  "generated_at_utc": "2026-12-17T14:51:11.682558+00:00",
+  "dataset": "eval/datasets/router_train_1250.jsonl",
+  "n_examples": 1250,
+  "class_counts": {
+    "medium": 334,
+    "small": 642,
+    "strong": 274
+  },
+  "labels": "small if small correct; else medium if medium correct; else strong (includes strong-only-correct and all-wrong)",
+  "feature_families": {
+    "handcrafted": "13 existing handcrafted cues + StandardScaler",
+    "text": "TF-IDF word 1-2 grams (max 4000) + char_wb 3-5 grams (max 6000), min_df 2/3",
+    "full": "handcrafted + word TF-IDF + character TF-IDF"
+  },
+  "cv_folds": 5,
+  "seed": 42,
+  "c_grid": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "threshold_grid": [
+    null,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "baselines": {
+    "always_small": {
+      "accuracy": 0.5136,
+      "avg_backend_latency_ms": 70.02598959999999
+    },
+    "always_medium": {
+      "accuracy": 0.7208,
+      "avg_backend_latency_ms": 119.8435856
+    },
+    "always_strong": {
+      "accuracy": 0.828,
+      "avg_backend_latency_ms": 483.57663039999994
+    },
+    "rules": {
+      "accuracy": 0.7704,
+      "avg_backend_latency_ms": 123.57991600000001,
+      "tier_counts": {
+        "medium": 500,
+        "small": 250,
+        "strong": 500
+      },
+      "per_category": {
+        "classification": {
+          "n": 250,
+          "accuracy": 0.96,
+          "avg_backend_latency_ms": 33.532740000000004,
+          "tier_counts": {
+            "medium": 250
+          }
+        },
+        "code": {
+          "n": 250,
+          "accuracy": 0.768,
+          "avg_backend_latency_ms": 176.0637,
+          "tier_counts": {
+            "strong": 250
+          }
+        },
+        "extraction": {
+          "n": 250,
+          "accuracy": 0.948,
+          "avg_backend_latency_ms": 133.88810800000002,
+          "tier_counts": {
+            "small": 250
+          }
+        },
+        "grounded_qa": {
+          "n": 250,
+          "accuracy": 0.56,
+          "avg_backend_latency_ms": 81.97012,
+          "tier_counts": {
+            "medium": 250
+          }
+        },
+        "math": {
+          "n": 250,
+          "accuracy": 0.616,
+          "avg_backend_latency_ms": 192.44491200000002,
+          "tier_counts": {
+            "strong": 250
+          }
+        }
+      }
+    }
+  },
+  "best_threshold_free_by_family": {
+    "handcrafted": {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": null,
+      "oof_accuracy": 0.6656,
+      "oof_avg_backend_latency_ms": 86.26859839999999,
+      "tier_counts": {
+        "medium": 282,
+        "small": 771,
+        "strong": 197
+      }
+    },
+    "text": {
+      "family": "text",
+      "C": 4.0,
+      "threshold": null,
+      "oof_accuracy": 0.7776,
+      "oof_avg_backend_latency_ms": 103.96265120000001,
+      "tier_counts": {
+        "medium": 330,
+        "small": 638,
+        "strong": 282
+      }
+    },
+    "full": {
+      "family": "full",
+      "C": 4.0,
+      "threshold": null,
+      "oof_accuracy": 0.7792,
+      "oof_avg_backend_latency_ms": 104.7023752,
+      "tier_counts": {
+        "medium": 327,
+        "small": 635,
+        "strong": 288
+      }
+    }
+  },
+  "selection_rule": "minimum OOF backend latency among candidates within tolerance of always-strong accuracy",
+  "selected": {
+    "family": "text",
+    "C": 0.5,
+    "threshold": 0.65,
+    "oof_accuracy": 0.8224,
+    "oof_avg_backend_latency_ms": 153.1757304,
+    "tier_counts": {
+      "medium": 142,
+      "small": 469,
+      "strong": 639
+    },
+    "per_category": {
+      "classification": {
+        "n": 250,
+        "accuracy": 0.956,
+        "avg_backend_latency_ms": 48.469255999999994,
+        "tier_counts": {
+          "medium": 123,
+          "small": 70,
+          "strong": 57
+        }
+      },
+      "code": {
+        "n": 250,
+        "accuracy": 0.768,
+        "avg_backend_latency_ms": 172.36349600000003,
+        "tier_counts": {
+          "medium": 1,
+          "small": 6,
+          "strong": 243
+        }
+      },
+      "extraction": {
+        "n": 250,
+        "accuracy": 0.98,
+        "avg_backend_latency_ms": 241.730184,
+        "tier_counts": {
+          "small": 240,
+          "strong": 10
+        }
+      },
+      "grounded_qa": {
+        "n": 250,
+        "accuracy": 0.812,
+        "avg_backend_latency_ms": 122.058856,
+        "tier_counts": {
+          "medium": 18,
+          "small": 129,
+          "strong": 103
+        }
+      },
+      "math": {
+        "n": 250,
+        "accuracy": 0.596,
+        "avg_backend_latency_ms": 181.25686,
+        "tier_counts": {
+          "small": 24,
+          "strong": 226
+        }
+      }
+    }
+  },
+  "selected_candidate_count": 90,
+  "total_candidates": 252,
+  "artifact": {
+    "path": "configs/router_learned_v3.joblib",
+    "sha256": "79a790a610cc4fdbd903eea921c121ad541b63d64855b09bda5c60e98f5e8635",
+    "pipeline_classes": [
+      "medium",
+      "small",
+      "strong"
+    ],
+    "vocab_sizes": {
+      "word": 2431,
+      "char": 6000
+    }
+  },
+  "candidates": [
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": null,
+      "oof_accuracy": 0.6376,
+      "oof_avg_backend_latency_ms": 82.94992239999999,
+      "tier_counts": {
+        "medium": 211,
+        "small": 835,
+        "strong": 204
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.4,
+      "oof_accuracy": 0.6424,
+      "oof_avg_backend_latency_ms": 84.76601600000001,
+      "tier_counts": {
+        "medium": 211,
+        "small": 819,
+        "strong": 220
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.5,
+      "oof_accuracy": 0.6848,
+      "oof_avg_backend_latency_ms": 101.8134184,
+      "tier_counts": {
+        "medium": 180,
+        "small": 634,
+        "strong": 436
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7784,
+      "oof_avg_backend_latency_ms": 139.33242400000003,
+      "tier_counts": {
+        "medium": 103,
+        "small": 385,
+        "strong": 762
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.6,
+      "oof_accuracy": 0.7992,
+      "oof_avg_backend_latency_ms": 151.78315600000002,
+      "tier_counts": {
+        "medium": 38,
+        "small": 340,
+        "strong": 872
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 181.71639040000002,
+      "tier_counts": {
+        "medium": 10,
+        "small": 272,
+        "strong": 968
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 195.75219040000002,
+      "tier_counts": {
+        "medium": 3,
+        "small": 243,
+        "strong": 1004
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.75,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 200.9048256,
+      "tier_counts": {
+        "medium": 2,
+        "small": 232,
+        "strong": 1016
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 249.479784,
+      "tier_counts": {
+        "small": 186,
+        "strong": 1064
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 379.14018799999997,
+      "tier_counts": {
+        "small": 53,
+        "strong": 1197
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 379.2259408,
+      "tier_counts": {
+        "small": 52,
+        "strong": 1198
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.05,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 389.8536528,
+      "tier_counts": {
+        "small": 47,
+        "strong": 1203
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": null,
+      "oof_accuracy": 0.6496,
+      "oof_avg_backend_latency_ms": 83.0167536,
+      "tier_counts": {
+        "medium": 235,
+        "small": 813,
+        "strong": 202
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.4,
+      "oof_accuracy": 0.6576,
+      "oof_avg_backend_latency_ms": 85.95274479999999,
+      "tier_counts": {
+        "medium": 235,
+        "small": 787,
+        "strong": 228
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.5,
+      "oof_accuracy": 0.688,
+      "oof_avg_backend_latency_ms": 97.2152936,
+      "tier_counts": {
+        "medium": 207,
+        "small": 657,
+        "strong": 386
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7584,
+      "oof_avg_backend_latency_ms": 130.3987352,
+      "tier_counts": {
+        "medium": 137,
+        "small": 427,
+        "strong": 686
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.6,
+      "oof_accuracy": 0.792,
+      "oof_avg_backend_latency_ms": 147.292944,
+      "tier_counts": {
+        "medium": 84,
+        "small": 342,
+        "strong": 824
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.65,
+      "oof_accuracy": 0.812,
+      "oof_avg_backend_latency_ms": 177.8895784,
+      "tier_counts": {
+        "medium": 9,
+        "small": 294,
+        "strong": 947
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8144,
+      "oof_avg_backend_latency_ms": 195.12828719999996,
+      "tier_counts": {
+        "medium": 4,
+        "small": 249,
+        "strong": 997
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 200.47835999999998,
+      "tier_counts": {
+        "small": 239,
+        "strong": 1011
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.8,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 219.10555999999997,
+      "tier_counts": {
+        "small": 213,
+        "strong": 1037
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 376.56162800000004,
+      "tier_counts": {
+        "small": 55,
+        "strong": 1195
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 379.2259408,
+      "tier_counts": {
+        "small": 52,
+        "strong": 1198
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.1,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 389.8536528,
+      "tier_counts": {
+        "small": 47,
+        "strong": 1203
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": null,
+      "oof_accuracy": 0.6584,
+      "oof_avg_backend_latency_ms": 83.6075608,
+      "tier_counts": {
+        "medium": 246,
+        "small": 796,
+        "strong": 208
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.4,
+      "oof_accuracy": 0.668,
+      "oof_avg_backend_latency_ms": 87.4353304,
+      "tier_counts": {
+        "medium": 239,
+        "small": 768,
+        "strong": 243
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.5,
+      "oof_accuracy": 0.6896,
+      "oof_avg_backend_latency_ms": 96.59822719999998,
+      "tier_counts": {
+        "medium": 222,
+        "small": 656,
+        "strong": 372
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7416,
+      "oof_avg_backend_latency_ms": 122.9874544,
+      "tier_counts": {
+        "medium": 152,
+        "small": 479,
+        "strong": 619
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.6,
+      "oof_accuracy": 0.7896,
+      "oof_avg_backend_latency_ms": 145.50976799999998,
+      "tier_counts": {
+        "medium": 89,
+        "small": 350,
+        "strong": 811
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 167.9478312,
+      "tier_counts": {
+        "medium": 11,
+        "small": 307,
+        "strong": 932
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 194.8065552,
+      "tier_counts": {
+        "medium": 5,
+        "small": 252,
+        "strong": 993
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8144,
+      "oof_avg_backend_latency_ms": 195.60868159999998,
+      "tier_counts": {
+        "small": 249,
+        "strong": 1001
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 216.26658959999997,
+      "tier_counts": {
+        "small": 218,
+        "strong": 1032
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8176,
+      "oof_avg_backend_latency_ms": 346.172196,
+      "tier_counts": {
+        "small": 86,
+        "strong": 1164
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 379.2259408,
+      "tier_counts": {
+        "small": 52,
+        "strong": 1198
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.25,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 389.8536528,
+      "tier_counts": {
+        "small": 47,
+        "strong": 1203
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": null,
+      "oof_accuracy": 0.6608,
+      "oof_avg_backend_latency_ms": 83.30009919999999,
+      "tier_counts": {
+        "medium": 253,
+        "small": 786,
+        "strong": 211
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.4,
+      "oof_accuracy": 0.6696,
+      "oof_avg_backend_latency_ms": 87.055004,
+      "tier_counts": {
+        "medium": 239,
+        "small": 765,
+        "strong": 246
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.5,
+      "oof_accuracy": 0.6864,
+      "oof_avg_backend_latency_ms": 95.80117119999998,
+      "tier_counts": {
+        "medium": 223,
+        "small": 665,
+        "strong": 362
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7328,
+      "oof_avg_backend_latency_ms": 117.71078480000003,
+      "tier_counts": {
+        "medium": 160,
+        "small": 514,
+        "strong": 576
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.6,
+      "oof_accuracy": 0.772,
+      "oof_avg_backend_latency_ms": 139.7216688,
+      "tier_counts": {
+        "medium": 95,
+        "small": 388,
+        "strong": 767
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 157.61921999999998,
+      "tier_counts": {
+        "medium": 15,
+        "small": 314,
+        "strong": 921
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 191.5197808,
+      "tier_counts": {
+        "medium": 3,
+        "small": 268,
+        "strong": 979
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 195.35634879999998,
+      "tier_counts": {
+        "small": 252,
+        "strong": 998
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8144,
+      "oof_avg_backend_latency_ms": 221.3399,
+      "tier_counts": {
+        "small": 215,
+        "strong": 1035
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8176,
+      "oof_avg_backend_latency_ms": 306.259692,
+      "tier_counts": {
+        "small": 119,
+        "strong": 1131
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 379.2259408,
+      "tier_counts": {
+        "small": 52,
+        "strong": 1198
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 0.5,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 389.8536528,
+      "tier_counts": {
+        "small": 47,
+        "strong": 1203
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": null,
+      "oof_accuracy": 0.6608,
+      "oof_avg_backend_latency_ms": 84.187004,
+      "tier_counts": {
+        "medium": 256,
+        "small": 795,
+        "strong": 199
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.6672,
+      "oof_avg_backend_latency_ms": 87.9652248,
+      "tier_counts": {
+        "medium": 236,
+        "small": 779,
+        "strong": 235
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.6872,
+      "oof_avg_backend_latency_ms": 96.8286064,
+      "tier_counts": {
+        "medium": 223,
+        "small": 662,
+        "strong": 365
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7216,
+      "oof_avg_backend_latency_ms": 114.902496,
+      "tier_counts": {
+        "medium": 166,
+        "small": 533,
+        "strong": 551
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.7704,
+      "oof_avg_backend_latency_ms": 136.4832232,
+      "tier_counts": {
+        "medium": 118,
+        "small": 398,
+        "strong": 734
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8088,
+      "oof_avg_backend_latency_ms": 156.004648,
+      "tier_counts": {
+        "medium": 32,
+        "small": 315,
+        "strong": 903
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 180.8405,
+      "tier_counts": {
+        "medium": 6,
+        "small": 280,
+        "strong": 964
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 198.38239760000002,
+      "tier_counts": {
+        "medium": 1,
+        "small": 249,
+        "strong": 1000
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8152,
+      "oof_avg_backend_latency_ms": 222.6379648,
+      "tier_counts": {
+        "small": 218,
+        "strong": 1032
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 289.703988,
+      "tier_counts": {
+        "small": 135,
+        "strong": 1115
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 379.2259408,
+      "tier_counts": {
+        "small": 52,
+        "strong": 1198
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 1.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 389.8536528,
+      "tier_counts": {
+        "small": 47,
+        "strong": 1203
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": null,
+      "oof_accuracy": 0.664,
+      "oof_avg_backend_latency_ms": 86.2367568,
+      "tier_counts": {
+        "medium": 274,
+        "small": 770,
+        "strong": 206
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.668,
+      "oof_avg_backend_latency_ms": 89.33645200000001,
+      "tier_counts": {
+        "medium": 250,
+        "small": 760,
+        "strong": 240
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.6896,
+      "oof_avg_backend_latency_ms": 97.287048,
+      "tier_counts": {
+        "medium": 223,
+        "small": 666,
+        "strong": 361
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7216,
+      "oof_avg_backend_latency_ms": 113.94837199999999,
+      "tier_counts": {
+        "medium": 164,
+        "small": 544,
+        "strong": 542
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.772,
+      "oof_avg_backend_latency_ms": 136.0738696,
+      "tier_counts": {
+        "medium": 121,
+        "small": 401,
+        "strong": 728
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8056,
+      "oof_avg_backend_latency_ms": 154.8574736,
+      "tier_counts": {
+        "medium": 46,
+        "small": 316,
+        "strong": 888
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 172.93438799999998,
+      "tier_counts": {
+        "medium": 6,
+        "small": 287,
+        "strong": 957
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 202.7138392,
+      "tier_counts": {
+        "medium": 1,
+        "small": 245,
+        "strong": 1004
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 242.9532232,
+      "tier_counts": {
+        "small": 196,
+        "strong": 1054
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 290.4363336,
+      "tier_counts": {
+        "small": 134,
+        "strong": 1116
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 374.0539568,
+      "tier_counts": {
+        "small": 56,
+        "strong": 1194
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 2.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 389.8536528,
+      "tier_counts": {
+        "small": 47,
+        "strong": 1203
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": null,
+      "oof_accuracy": 0.6656,
+      "oof_avg_backend_latency_ms": 86.26859839999999,
+      "tier_counts": {
+        "medium": 282,
+        "small": 771,
+        "strong": 197
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.6656,
+      "oof_avg_backend_latency_ms": 87.75139279999999,
+      "tier_counts": {
+        "medium": 265,
+        "small": 770,
+        "strong": 215
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.688,
+      "oof_avg_backend_latency_ms": 98.5268696,
+      "tier_counts": {
+        "medium": 223,
+        "small": 667,
+        "strong": 360
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7192,
+      "oof_avg_backend_latency_ms": 114.23404959999998,
+      "tier_counts": {
+        "medium": 162,
+        "small": 550,
+        "strong": 538
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.7712,
+      "oof_avg_backend_latency_ms": 135.5910992,
+      "tier_counts": {
+        "medium": 126,
+        "small": 402,
+        "strong": 722
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.792,
+      "oof_avg_backend_latency_ms": 149.90260959999998,
+      "tier_counts": {
+        "medium": 76,
+        "small": 330,
+        "strong": 844
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 167.0062416,
+      "tier_counts": {
+        "medium": 7,
+        "small": 292,
+        "strong": 951
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.812,
+      "oof_avg_backend_latency_ms": 202.588552,
+      "tier_counts": {
+        "medium": 2,
+        "small": 245,
+        "strong": 1003
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 249.0412392,
+      "tier_counts": {
+        "small": 191,
+        "strong": 1059
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 296.24751519999995,
+      "tier_counts": {
+        "small": 127,
+        "strong": 1123
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 365.08755360000004,
+      "tier_counts": {
+        "small": 63,
+        "strong": 1187
+      }
+    },
+    {
+      "family": "handcrafted",
+      "C": 4.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 389.8536528,
+      "tier_counts": {
+        "small": 47,
+        "strong": 1203
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": null,
+      "oof_accuracy": 0.688,
+      "oof_avg_backend_latency_ms": 80.43114080000001,
+      "tier_counts": {
+        "medium": 291,
+        "small": 836,
+        "strong": 123
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.4,
+      "oof_accuracy": 0.6984,
+      "oof_avg_backend_latency_ms": 83.6051696,
+      "tier_counts": {
+        "medium": 253,
+        "small": 819,
+        "strong": 178
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7864,
+      "oof_avg_backend_latency_ms": 129.7920752,
+      "tier_counts": {
+        "medium": 94,
+        "small": 560,
+        "strong": 596
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7896,
+      "oof_avg_backend_latency_ms": 142.77745520000002,
+      "tier_counts": {
+        "medium": 14,
+        "small": 446,
+        "strong": 790
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8144,
+      "oof_avg_backend_latency_ms": 156.28959279999998,
+      "tier_counts": {
+        "small": 348,
+        "strong": 902
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8176,
+      "oof_avg_backend_latency_ms": 164.3815216,
+      "tier_counts": {
+        "small": 291,
+        "strong": 959
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8184,
+      "oof_avg_backend_latency_ms": 175.6347344,
+      "tier_counts": {
+        "small": 248,
+        "strong": 1002
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 275.3045408,
+      "tier_counts": {
+        "small": 202,
+        "strong": 1048
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 336.8026208,
+      "tier_counts": {
+        "small": 142,
+        "strong": 1108
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.85,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 483.57663039999994,
+      "tier_counts": {
+        "strong": 1250
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.9,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 483.57663039999994,
+      "tier_counts": {
+        "strong": 1250
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.05,
+      "threshold": 0.95,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 483.57663039999994,
+      "tier_counts": {
+        "strong": 1250
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": null,
+      "oof_accuracy": 0.7096,
+      "oof_avg_backend_latency_ms": 88.796984,
+      "tier_counts": {
+        "medium": 306,
+        "small": 768,
+        "strong": 176
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.4,
+      "oof_accuracy": 0.716,
+      "oof_avg_backend_latency_ms": 89.559476,
+      "tier_counts": {
+        "medium": 288,
+        "small": 764,
+        "strong": 198
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.5,
+      "oof_accuracy": 0.78,
+      "oof_avg_backend_latency_ms": 122.08816320000003,
+      "tier_counts": {
+        "medium": 183,
+        "small": 579,
+        "strong": 488
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7968,
+      "oof_avg_backend_latency_ms": 133.05749440000002,
+      "tier_counts": {
+        "medium": 114,
+        "small": 485,
+        "strong": 651
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 145.720224,
+      "tier_counts": {
+        "medium": 59,
+        "small": 395,
+        "strong": 796
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8144,
+      "oof_avg_backend_latency_ms": 155.5926872,
+      "tier_counts": {
+        "medium": 10,
+        "small": 348,
+        "strong": 892
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8176,
+      "oof_avg_backend_latency_ms": 166.054688,
+      "tier_counts": {
+        "small": 293,
+        "strong": 957
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 195.80179280000002,
+      "tier_counts": {
+        "small": 246,
+        "strong": 1004
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 275.3045408,
+      "tier_counts": {
+        "small": 202,
+        "strong": 1048
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 286.3178864,
+      "tier_counts": {
+        "small": 187,
+        "strong": 1063
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.9,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 483.57663039999994,
+      "tier_counts": {
+        "strong": 1250
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.1,
+      "threshold": 0.95,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 483.57663039999994,
+      "tier_counts": {
+        "strong": 1250
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": null,
+      "oof_accuracy": 0.7544,
+      "oof_avg_backend_latency_ms": 94.61445680000001,
+      "tier_counts": {
+        "medium": 323,
+        "small": 691,
+        "strong": 236
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7576,
+      "oof_avg_backend_latency_ms": 95.2558528,
+      "tier_counts": {
+        "medium": 317,
+        "small": 689,
+        "strong": 244
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7896,
+      "oof_avg_backend_latency_ms": 115.42645920000002,
+      "tier_counts": {
+        "medium": 243,
+        "small": 606,
+        "strong": 401
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7968,
+      "oof_avg_backend_latency_ms": 123.37933760000001,
+      "tier_counts": {
+        "medium": 193,
+        "small": 543,
+        "strong": 514
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 132.4510864,
+      "tier_counts": {
+        "medium": 129,
+        "small": 473,
+        "strong": 648
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8152,
+      "oof_avg_backend_latency_ms": 139.6469928,
+      "tier_counts": {
+        "medium": 109,
+        "small": 429,
+        "strong": 712
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.7,
+      "oof_accuracy": 0.82,
+      "oof_avg_backend_latency_ms": 163.2373376,
+      "tier_counts": {
+        "medium": 73,
+        "small": 374,
+        "strong": 803
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 184.4964712,
+      "tier_counts": {
+        "medium": 20,
+        "small": 307,
+        "strong": 923
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 193.8224472,
+      "tier_counts": {
+        "medium": 5,
+        "small": 264,
+        "strong": 981
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 275.3045408,
+      "tier_counts": {
+        "small": 202,
+        "strong": 1048
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 290.04071919999996,
+      "tier_counts": {
+        "small": 182,
+        "strong": 1068
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.25,
+      "threshold": 0.95,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 483.57663039999994,
+      "tier_counts": {
+        "strong": 1250
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": null,
+      "oof_accuracy": 0.7624,
+      "oof_avg_backend_latency_ms": 96.10222560000001,
+      "tier_counts": {
+        "medium": 327,
+        "small": 672,
+        "strong": 251
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7664,
+      "oof_avg_backend_latency_ms": 96.7285456,
+      "tier_counts": {
+        "medium": 321,
+        "small": 670,
+        "strong": 259
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7824,
+      "oof_avg_backend_latency_ms": 110.366684,
+      "tier_counts": {
+        "medium": 265,
+        "small": 627,
+        "strong": 358
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7896,
+      "oof_avg_backend_latency_ms": 119.5925808,
+      "tier_counts": {
+        "medium": 225,
+        "small": 570,
+        "strong": 455
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8104,
+      "oof_avg_backend_latency_ms": 141.0242056,
+      "tier_counts": {
+        "medium": 167,
+        "small": 511,
+        "strong": 572
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8224,
+      "oof_avg_backend_latency_ms": 153.1757304,
+      "tier_counts": {
+        "medium": 142,
+        "small": 469,
+        "strong": 639
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.7,
+      "oof_accuracy": 0.824,
+      "oof_avg_backend_latency_ms": 161.98823199999998,
+      "tier_counts": {
+        "medium": 122,
+        "small": 427,
+        "strong": 701
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 166.7511624,
+      "tier_counts": {
+        "medium": 89,
+        "small": 397,
+        "strong": 764
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 176.6696872,
+      "tier_counts": {
+        "medium": 49,
+        "small": 347,
+        "strong": 854
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 211.8498224,
+      "tier_counts": {
+        "medium": 8,
+        "small": 262,
+        "strong": 980
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 278.26696,
+      "tier_counts": {
+        "small": 198,
+        "strong": 1052
+      }
+    },
+    {
+      "family": "text",
+      "C": 0.5,
+      "threshold": 0.95,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 340.56935039999996,
+      "tier_counts": {
+        "small": 127,
+        "strong": 1123
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": null,
+      "oof_accuracy": 0.7696,
+      "oof_avg_backend_latency_ms": 101.2413016,
+      "tier_counts": {
+        "medium": 324,
+        "small": 660,
+        "strong": 266
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7704,
+      "oof_avg_backend_latency_ms": 101.47320560000001,
+      "tier_counts": {
+        "medium": 321,
+        "small": 660,
+        "strong": 269
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7856,
+      "oof_avg_backend_latency_ms": 112.54921599999999,
+      "tier_counts": {
+        "medium": 291,
+        "small": 625,
+        "strong": 334
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7952,
+      "oof_avg_backend_latency_ms": 132.331904,
+      "tier_counts": {
+        "medium": 252,
+        "small": 581,
+        "strong": 417
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8072,
+      "oof_avg_backend_latency_ms": 146.2894456,
+      "tier_counts": {
+        "medium": 198,
+        "small": 538,
+        "strong": 514
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 152.1284752,
+      "tier_counts": {
+        "medium": 160,
+        "small": 504,
+        "strong": 586
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.824,
+      "oof_avg_backend_latency_ms": 156.64824879999998,
+      "tier_counts": {
+        "medium": 143,
+        "small": 474,
+        "strong": 633
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.824,
+      "oof_avg_backend_latency_ms": 159.800324,
+      "tier_counts": {
+        "medium": 135,
+        "small": 445,
+        "strong": 670
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 165.6090872,
+      "tier_counts": {
+        "medium": 97,
+        "small": 405,
+        "strong": 748
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8288,
+      "oof_avg_backend_latency_ms": 169.759424,
+      "tier_counts": {
+        "medium": 68,
+        "small": 383,
+        "strong": 799
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 222.5264688,
+      "tier_counts": {
+        "medium": 11,
+        "small": 258,
+        "strong": 981
+      }
+    },
+    {
+      "family": "text",
+      "C": 1.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 315.3336192,
+      "tier_counts": {
+        "small": 148,
+        "strong": 1102
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": null,
+      "oof_accuracy": 0.776,
+      "oof_avg_backend_latency_ms": 103.3946304,
+      "tier_counts": {
+        "medium": 330,
+        "small": 647,
+        "strong": 273
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7768,
+      "oof_avg_backend_latency_ms": 103.7240776,
+      "tier_counts": {
+        "medium": 327,
+        "small": 646,
+        "strong": 277
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7824,
+      "oof_avg_backend_latency_ms": 107.173732,
+      "tier_counts": {
+        "medium": 310,
+        "small": 623,
+        "strong": 317
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.796,
+      "oof_avg_backend_latency_ms": 118.9082952,
+      "tier_counts": {
+        "medium": 279,
+        "small": 590,
+        "strong": 381
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8032,
+      "oof_avg_backend_latency_ms": 132.2875424,
+      "tier_counts": {
+        "medium": 231,
+        "small": 561,
+        "strong": 458
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 144.3246632,
+      "tier_counts": {
+        "medium": 187,
+        "small": 528,
+        "strong": 535
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 151.72779839999998,
+      "tier_counts": {
+        "medium": 162,
+        "small": 503,
+        "strong": 585
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8232,
+      "oof_avg_backend_latency_ms": 156.1272912,
+      "tier_counts": {
+        "medium": 144,
+        "small": 475,
+        "strong": 631
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 159.4041224,
+      "tier_counts": {
+        "medium": 132,
+        "small": 452,
+        "strong": 666
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 163.7032904,
+      "tier_counts": {
+        "medium": 108,
+        "small": 421,
+        "strong": 721
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8288,
+      "oof_avg_backend_latency_ms": 175.64801599999998,
+      "tier_counts": {
+        "medium": 67,
+        "small": 385,
+        "strong": 798
+      }
+    },
+    {
+      "family": "text",
+      "C": 2.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 299.4349528,
+      "tier_counts": {
+        "medium": 5,
+        "small": 178,
+        "strong": 1067
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": null,
+      "oof_accuracy": 0.7776,
+      "oof_avg_backend_latency_ms": 103.96265120000001,
+      "tier_counts": {
+        "medium": 330,
+        "small": 638,
+        "strong": 282
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7776,
+      "oof_avg_backend_latency_ms": 104.16382800000001,
+      "tier_counts": {
+        "medium": 329,
+        "small": 637,
+        "strong": 284
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7824,
+      "oof_avg_backend_latency_ms": 106.84716,
+      "tier_counts": {
+        "medium": 315,
+        "small": 627,
+        "strong": 308
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7944,
+      "oof_avg_backend_latency_ms": 114.8260488,
+      "tier_counts": {
+        "medium": 286,
+        "small": 598,
+        "strong": 366
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8024,
+      "oof_avg_backend_latency_ms": 122.1820656,
+      "tier_counts": {
+        "medium": 251,
+        "small": 572,
+        "strong": 427
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8112,
+      "oof_avg_backend_latency_ms": 130.8328008,
+      "tier_counts": {
+        "medium": 221,
+        "small": 546,
+        "strong": 483
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 137.8488176,
+      "tier_counts": {
+        "medium": 195,
+        "small": 530,
+        "strong": 525
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8176,
+      "oof_avg_backend_latency_ms": 150.2606568,
+      "tier_counts": {
+        "medium": 161,
+        "small": 501,
+        "strong": 588
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.824,
+      "oof_avg_backend_latency_ms": 155.83721039999998,
+      "tier_counts": {
+        "medium": 147,
+        "small": 475,
+        "strong": 628
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8264,
+      "oof_avg_backend_latency_ms": 158.934892,
+      "tier_counts": {
+        "medium": 132,
+        "small": 456,
+        "strong": 662
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 164.9226128,
+      "tier_counts": {
+        "medium": 112,
+        "small": 421,
+        "strong": 717
+      }
+    },
+    {
+      "family": "text",
+      "C": 4.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8304,
+      "oof_avg_backend_latency_ms": 230.44207519999998,
+      "tier_counts": {
+        "medium": 44,
+        "small": 296,
+        "strong": 910
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": null,
+      "oof_accuracy": 0.7008,
+      "oof_avg_backend_latency_ms": 83.9354248,
+      "tier_counts": {
+        "medium": 277,
+        "small": 770,
+        "strong": 203
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7008,
+      "oof_avg_backend_latency_ms": 84.3132408,
+      "tier_counts": {
+        "medium": 273,
+        "small": 770,
+        "strong": 207
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7736,
+      "oof_avg_backend_latency_ms": 107.61733999999998,
+      "tier_counts": {
+        "medium": 241,
+        "small": 568,
+        "strong": 441
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7968,
+      "oof_avg_backend_latency_ms": 127.25088159999999,
+      "tier_counts": {
+        "medium": 178,
+        "small": 438,
+        "strong": 634
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 154.6843368,
+      "tier_counts": {
+        "medium": 65,
+        "small": 327,
+        "strong": 858
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.65,
+      "oof_accuracy": 0.82,
+      "oof_avg_backend_latency_ms": 160.3013744,
+      "tier_counts": {
+        "medium": 30,
+        "small": 306,
+        "strong": 914
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 167.1346312,
+      "tier_counts": {
+        "medium": 9,
+        "small": 276,
+        "strong": 965
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 170.61143679999998,
+      "tier_counts": {
+        "small": 258,
+        "strong": 992
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 187.840316,
+      "tier_counts": {
+        "small": 243,
+        "strong": 1007
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 199.2250064,
+      "tier_counts": {
+        "small": 231,
+        "strong": 1019
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.9,
+      "oof_accuracy": 0.824,
+      "oof_avg_backend_latency_ms": 372.6439072,
+      "tier_counts": {
+        "small": 76,
+        "strong": 1174
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.05,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 483.238504,
+      "tier_counts": {
+        "small": 4,
+        "strong": 1246
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": null,
+      "oof_accuracy": 0.7296,
+      "oof_avg_backend_latency_ms": 91.8358872,
+      "tier_counts": {
+        "medium": 271,
+        "small": 740,
+        "strong": 239
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7296,
+      "oof_avg_backend_latency_ms": 92.05385919999999,
+      "tier_counts": {
+        "medium": 269,
+        "small": 740,
+        "strong": 241
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7704,
+      "oof_avg_backend_latency_ms": 108.166848,
+      "tier_counts": {
+        "medium": 241,
+        "small": 605,
+        "strong": 404
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7864,
+      "oof_avg_backend_latency_ms": 126.2876584,
+      "tier_counts": {
+        "medium": 191,
+        "small": 482,
+        "strong": 577
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 140.1359584,
+      "tier_counts": {
+        "medium": 107,
+        "small": 415,
+        "strong": 728
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 154.4181608,
+      "tier_counts": {
+        "medium": 65,
+        "small": 335,
+        "strong": 850
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.7,
+      "oof_accuracy": 0.82,
+      "oof_avg_backend_latency_ms": 160.2087296,
+      "tier_counts": {
+        "medium": 35,
+        "small": 306,
+        "strong": 909
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8192,
+      "oof_avg_backend_latency_ms": 163.4589128,
+      "tier_counts": {
+        "medium": 13,
+        "small": 294,
+        "strong": 943
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 172.78196319999998,
+      "tier_counts": {
+        "small": 257,
+        "strong": 993
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8216,
+      "oof_avg_backend_latency_ms": 206.3639296,
+      "tier_counts": {
+        "small": 232,
+        "strong": 1018
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8248,
+      "oof_avg_backend_latency_ms": 295.5385752,
+      "tier_counts": {
+        "small": 171,
+        "strong": 1079
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.1,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 483.238504,
+      "tier_counts": {
+        "small": 4,
+        "strong": 1246
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": null,
+      "oof_accuracy": 0.7504,
+      "oof_avg_backend_latency_ms": 97.0661504,
+      "tier_counts": {
+        "medium": 306,
+        "small": 684,
+        "strong": 260
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7504,
+      "oof_avg_backend_latency_ms": 97.14356880000001,
+      "tier_counts": {
+        "medium": 305,
+        "small": 684,
+        "strong": 261
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7728,
+      "oof_avg_backend_latency_ms": 111.5310848,
+      "tier_counts": {
+        "medium": 256,
+        "small": 629,
+        "strong": 365
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.55,
+      "oof_accuracy": 0.788,
+      "oof_avg_backend_latency_ms": 117.83323440000001,
+      "tier_counts": {
+        "medium": 230,
+        "small": 554,
+        "strong": 466
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8072,
+      "oof_avg_backend_latency_ms": 129.5051936,
+      "tier_counts": {
+        "medium": 151,
+        "small": 484,
+        "strong": 615
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8136,
+      "oof_avg_backend_latency_ms": 136.9043592,
+      "tier_counts": {
+        "medium": 111,
+        "small": 439,
+        "strong": 700
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.7,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 144.67203360000002,
+      "tier_counts": {
+        "medium": 89,
+        "small": 403,
+        "strong": 758
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8248,
+      "oof_avg_backend_latency_ms": 173.6354912,
+      "tier_counts": {
+        "medium": 52,
+        "small": 318,
+        "strong": 880
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.8,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 187.7504856,
+      "tier_counts": {
+        "medium": 28,
+        "small": 288,
+        "strong": 934
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 193.08904640000003,
+      "tier_counts": {
+        "medium": 6,
+        "small": 272,
+        "strong": 972
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8248,
+      "oof_avg_backend_latency_ms": 281.0203104,
+      "tier_counts": {
+        "small": 200,
+        "strong": 1050
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.25,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 379.3690504,
+      "tier_counts": {
+        "small": 94,
+        "strong": 1156
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": null,
+      "oof_accuracy": 0.7648,
+      "oof_avg_backend_latency_ms": 100.85678,
+      "tier_counts": {
+        "medium": 314,
+        "small": 662,
+        "strong": 274
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7664,
+      "oof_avg_backend_latency_ms": 101.15980800000001,
+      "tier_counts": {
+        "medium": 312,
+        "small": 662,
+        "strong": 276
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7784,
+      "oof_avg_backend_latency_ms": 109.2403784,
+      "tier_counts": {
+        "medium": 275,
+        "small": 630,
+        "strong": 345
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.55,
+      "oof_accuracy": 0.788,
+      "oof_avg_backend_latency_ms": 117.351776,
+      "tier_counts": {
+        "medium": 243,
+        "small": 576,
+        "strong": 431
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.6,
+      "oof_accuracy": 0.7968,
+      "oof_avg_backend_latency_ms": 130.2803632,
+      "tier_counts": {
+        "medium": 202,
+        "small": 524,
+        "strong": 524
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 147.85360559999998,
+      "tier_counts": {
+        "medium": 143,
+        "small": 483,
+        "strong": 624
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.7,
+      "oof_accuracy": 0.824,
+      "oof_avg_backend_latency_ms": 161.6844608,
+      "tier_counts": {
+        "medium": 115,
+        "small": 436,
+        "strong": 699
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 165.5533936,
+      "tier_counts": {
+        "medium": 96,
+        "small": 408,
+        "strong": 746
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 174.7349944,
+      "tier_counts": {
+        "medium": 68,
+        "small": 356,
+        "strong": 826
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.85,
+      "oof_accuracy": 0.828,
+      "oof_avg_backend_latency_ms": 189.6947696,
+      "tier_counts": {
+        "medium": 29,
+        "small": 287,
+        "strong": 934
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8248,
+      "oof_avg_backend_latency_ms": 236.47900800000002,
+      "tier_counts": {
+        "medium": 6,
+        "small": 250,
+        "strong": 994
+      }
+    },
+    {
+      "family": "full",
+      "C": 0.5,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 339.14066959999997,
+      "tier_counts": {
+        "small": 131,
+        "strong": 1119
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": null,
+      "oof_accuracy": 0.7728,
+      "oof_avg_backend_latency_ms": 102.74340079999999,
+      "tier_counts": {
+        "medium": 323,
+        "small": 648,
+        "strong": 279
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.7728,
+      "oof_avg_backend_latency_ms": 102.8256016,
+      "tier_counts": {
+        "medium": 322,
+        "small": 648,
+        "strong": 280
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7768,
+      "oof_avg_backend_latency_ms": 107.00627039999999,
+      "tier_counts": {
+        "medium": 301,
+        "small": 631,
+        "strong": 318
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7888,
+      "oof_avg_backend_latency_ms": 124.9033208,
+      "tier_counts": {
+        "medium": 267,
+        "small": 581,
+        "strong": 402
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.804,
+      "oof_avg_backend_latency_ms": 145.2099336,
+      "tier_counts": {
+        "medium": 214,
+        "small": 536,
+        "strong": 500
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8128,
+      "oof_avg_backend_latency_ms": 151.20346,
+      "tier_counts": {
+        "medium": 167,
+        "small": 508,
+        "strong": 575
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8216,
+      "oof_avg_backend_latency_ms": 156.4139528,
+      "tier_counts": {
+        "medium": 141,
+        "small": 480,
+        "strong": 629
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8248,
+      "oof_avg_backend_latency_ms": 160.0235608,
+      "tier_counts": {
+        "medium": 127,
+        "small": 452,
+        "strong": 671
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 164.52244720000002,
+      "tier_counts": {
+        "medium": 98,
+        "small": 418,
+        "strong": 734
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 170.1086216,
+      "tier_counts": {
+        "medium": 76,
+        "small": 384,
+        "strong": 790
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8288,
+      "oof_avg_backend_latency_ms": 206.96015199999997,
+      "tier_counts": {
+        "medium": 30,
+        "small": 277,
+        "strong": 943
+      }
+    },
+    {
+      "family": "full",
+      "C": 1.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 302.07456160000004,
+      "tier_counts": {
+        "medium": 5,
+        "small": 172,
+        "strong": 1073
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": null,
+      "oof_accuracy": 0.7752,
+      "oof_avg_backend_latency_ms": 104.0660344,
+      "tier_counts": {
+        "medium": 331,
+        "small": 636,
+        "strong": 283
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.776,
+      "oof_avg_backend_latency_ms": 104.12157920000001,
+      "tier_counts": {
+        "medium": 330,
+        "small": 635,
+        "strong": 285
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7832,
+      "oof_avg_backend_latency_ms": 106.65522800000001,
+      "tier_counts": {
+        "medium": 317,
+        "small": 622,
+        "strong": 311
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7936,
+      "oof_avg_backend_latency_ms": 118.75856,
+      "tier_counts": {
+        "medium": 284,
+        "small": 589,
+        "strong": 377
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8008,
+      "oof_avg_backend_latency_ms": 132.00339440000002,
+      "tier_counts": {
+        "medium": 236,
+        "small": 560,
+        "strong": 454
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8112,
+      "oof_avg_backend_latency_ms": 140.49476239999998,
+      "tier_counts": {
+        "medium": 192,
+        "small": 527,
+        "strong": 531
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.816,
+      "oof_avg_backend_latency_ms": 152.158508,
+      "tier_counts": {
+        "medium": 161,
+        "small": 503,
+        "strong": 586
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8216,
+      "oof_avg_backend_latency_ms": 156.2086784,
+      "tier_counts": {
+        "medium": 144,
+        "small": 477,
+        "strong": 629
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8264,
+      "oof_avg_backend_latency_ms": 159.5961432,
+      "tier_counts": {
+        "medium": 128,
+        "small": 456,
+        "strong": 666
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 163.3887728,
+      "tier_counts": {
+        "medium": 108,
+        "small": 425,
+        "strong": 717
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8272,
+      "oof_avg_backend_latency_ms": 170.9657952,
+      "tier_counts": {
+        "medium": 76,
+        "small": 389,
+        "strong": 785
+      }
+    },
+    {
+      "family": "full",
+      "C": 2.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8288,
+      "oof_avg_backend_latency_ms": 266.8645008,
+      "tier_counts": {
+        "medium": 11,
+        "small": 225,
+        "strong": 1014
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": null,
+      "oof_accuracy": 0.7792,
+      "oof_avg_backend_latency_ms": 104.7023752,
+      "tier_counts": {
+        "medium": 327,
+        "small": 635,
+        "strong": 288
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.4,
+      "oof_accuracy": 0.78,
+      "oof_avg_backend_latency_ms": 104.776844,
+      "tier_counts": {
+        "medium": 326,
+        "small": 635,
+        "strong": 289
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.5,
+      "oof_accuracy": 0.7816,
+      "oof_avg_backend_latency_ms": 106.94514479999998,
+      "tier_counts": {
+        "medium": 315,
+        "small": 627,
+        "strong": 308
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.55,
+      "oof_accuracy": 0.7944,
+      "oof_avg_backend_latency_ms": 114.28308160000002,
+      "tier_counts": {
+        "medium": 293,
+        "small": 598,
+        "strong": 359
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.6,
+      "oof_accuracy": 0.8016,
+      "oof_avg_backend_latency_ms": 121.9347736,
+      "tier_counts": {
+        "medium": 255,
+        "small": 571,
+        "strong": 424
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.65,
+      "oof_accuracy": 0.8072,
+      "oof_avg_backend_latency_ms": 128.59590240000003,
+      "tier_counts": {
+        "medium": 226,
+        "small": 548,
+        "strong": 476
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.7,
+      "oof_accuracy": 0.8112,
+      "oof_avg_backend_latency_ms": 138.0617216,
+      "tier_counts": {
+        "medium": 195,
+        "small": 528,
+        "strong": 527
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.75,
+      "oof_accuracy": 0.8168,
+      "oof_avg_backend_latency_ms": 148.5486872,
+      "tier_counts": {
+        "medium": 162,
+        "small": 501,
+        "strong": 587
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.8,
+      "oof_accuracy": 0.8232,
+      "oof_avg_backend_latency_ms": 156.5442096,
+      "tier_counts": {
+        "medium": 141,
+        "small": 475,
+        "strong": 634
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.85,
+      "oof_accuracy": 0.8256,
+      "oof_avg_backend_latency_ms": 158.948884,
+      "tier_counts": {
+        "medium": 131,
+        "small": 460,
+        "strong": 659
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.9,
+      "oof_accuracy": 0.8264,
+      "oof_avg_backend_latency_ms": 164.449288,
+      "tier_counts": {
+        "medium": 109,
+        "small": 422,
+        "strong": 719
+      }
+    },
+    {
+      "family": "full",
+      "C": 4.0,
+      "threshold": 0.95,
+      "oof_accuracy": 0.8288,
+      "oof_avg_backend_latency_ms": 212.5970216,
+      "tier_counts": {
+        "medium": 52,
+        "small": 320,
+        "strong": 878
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "purpose": "1,000 new dev-only router-training questions; frozen test.jsonl unchanged and excluded.",
+  "new_count": 1000,
+  "new_categories": {
+    "classification": 200,
+    "code": 200,
+    "extraction": 200,
+    "grounded_qa": 200,
+    "math": 200
+  },
+  "combined_count": 1250,
+  "combined_categories": {
+    "classification": 250,
+    "code": 250,
+    "extraction": 250,
+    "grounded_qa": 250,
+    "math": 250
+  },
+  "unique_prompts_new": 1000,
+  "new_sha256": "17c99479e2ea45e667435357989cb62cd7a49e44efae49cea440fdb0db0ad96a",
+  "combined_sha256": "b0a3a156744935ef30a23bbe7516e2e8ca0b480dbe9915eba238fe42d10dbcfd",
+  "frozen_test_sha256": "2181d802b800e421d63a078a7ba70368ce8c150b41e53696e5dbe75790ce4979"
+}

@@ -134,6 +134,7 @@ def main() -> None:
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--tolerance", type=float, default=0.01)
+    parser.add_argument("--selection-objective", choices=["latency", "quality"], default="latency")
     args = parser.parse_args()
 
     dataset_path = ROOT / args.dataset
@@ -232,7 +233,13 @@ def main() -> None:
         for row in candidates
         if row["oof_accuracy"] >= always_strong["accuracy"] - args.tolerance
     ]
-    if feasible:
+    if args.selection_objective == "quality":
+        selected = max(
+            candidates,
+            key=lambda row: (row["oof_accuracy"], -row["oof_avg_backend_latency_ms"], -(row["threshold"] or 0.0)),
+        )
+        selection_rule = "maximum OOF accuracy; ties use lower OOF backend latency"
+    elif feasible:
         selected = min(
             feasible,
             key=lambda row: (row["oof_avg_backend_latency_ms"], -row["oof_accuracy"], row["threshold"] or 0.0),
@@ -268,6 +275,7 @@ def main() -> None:
         "selected_family": selected["family"],
         "selected_C": selected["C"],
         "selection_rule": selection_rule,
+        "selection_objective": args.selection_objective,
         "oof_accuracy": selected["oof_accuracy"],
         "oof_avg_backend_latency_ms": selected["oof_avg_backend_latency_ms"],
         "tolerance": args.tolerance,
@@ -301,6 +309,7 @@ def main() -> None:
         "baselines": baselines,
         "best_threshold_free_by_family": best_by_family,
         "selection_rule": selection_rule,
+        "selection_objective": args.selection_objective,
         "selected": {**selected, "per_category": selected_scored["per_category"]},
         "selected_candidate_count": len(feasible),
         "total_candidates": len(candidates),
