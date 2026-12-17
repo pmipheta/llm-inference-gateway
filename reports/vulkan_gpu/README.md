@@ -1,3 +1,5 @@
+> **Historical two-tier setup:** This report measured the earlier Vulkan stack (0.5B Q4_K_M + 3B Q4_K_M). The current Option B three-tier setup uses 0.5B Q4_K_M + 3B Q4_K_M + 14B Q5_K_M; see [../vulkan_gpu_option_b/README.md](../vulkan_gpu_option_b/README.md).
+
 # Real Vulkan GPU Verification and Short Load Test
 
 Date: 2026-12-17 (Asia/Bangkok). Hardware: AMD Radeon RX 9060 XT 16 GB, Windows 11. Serving path: prebuilt llama.cpp build b13385 with Vulkan backend; Qwen2.5-0.5B-Instruct and Qwen2.5-3B-Instruct official Q4_K_M GGUF quantizations running on the GPU via Vulkan, two server slots each, context 4096 (small) / 8192 (strong). Gateway config: configs/vulkan.yaml, policy rules. No simulated backends.

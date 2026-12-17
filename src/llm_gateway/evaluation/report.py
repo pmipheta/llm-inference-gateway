@@ -21,14 +21,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-POLICY_ORDER = ["small", "strong", "rules", "learned"]
+POLICY_ORDER = ["small", "medium", "strong", "rules", "learned"]
 POLICY_NAMES = {
     "small": "Always small",
+    "medium": "Always medium",
     "strong": "Always strong",
     "rules": "Rule-based router",
     "learned": "Learned router",
 }
-POLICY_COLORS = {"small": "#2563eb", "strong": "#dc2626", "rules": "#059669", "learned": "#d97706"}
+POLICY_COLORS = {"small": "#2563eb", "medium": "#7c3aed", "strong": "#dc2626", "rules": "#059669", "learned": "#d97706"}
 FENCE = chr(96) * 3
 
 
@@ -190,7 +191,7 @@ def _category_chart(summary_rows: list[tuple[str, dict[str, Any]]], categories: 
 
 def _load_chart(load_results: list[dict[str, Any]], out_path: Path, *, metric: str) -> None:
     fig, ax = plt.subplots(figsize=(8.2, 4.6))
-    colors = {"small": "#2563eb", "strong": "#dc2626", "rules": "#059669", "learned": "#d97706"}
+    colors = {"small": "#2563eb", "medium": "#7c3aed", "strong": "#dc2626", "rules": "#059669", "learned": "#d97706"}
     for result in load_results:
         label = str(result.get("run_label") or result.get("model"))
         levels = result.get("levels") or []

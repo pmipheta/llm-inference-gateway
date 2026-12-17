@@ -9,7 +9,7 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-TierName = Literal["small", "strong"]
+TierName = Literal["small", "medium", "strong"]
 
 
 class StrictModel(BaseModel):

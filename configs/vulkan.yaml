@@ -1,8 +1,9 @@
-# GPU configuration using llama.cpp's Vulkan backend on the AMD Radeon RX 9060 XT.
-# Works on Windows when the ROCm/HIP runtime is unavailable. Start two llama-server processes:
-#   qwen-small  on http://127.0.0.1:8001/v1  (scripts/start_vulkan_engines.ps1)
-#   qwen-strong on http://127.0.0.1:8002/v1
-# Then start this gateway with: python -m llm_gateway --config configs/vulkan.yaml
+# Option B: three-tier AMD Vulkan GPU configuration on a Radeon RX 9060 XT 16 GB.
+#   small  = Qwen2.5-0.5B-Instruct Q4_K_M  (fast extraction/formatting)   port 8001
+#   medium = Qwen2.5-3B-Instruct   Q4_K_M  (classification/simple QA)     port 8002
+#   strong = Qwen2.5-14B-Instruct  Q5_K_M  (hard reasoning/math/code)     port 8003
+# Start all three llama.cpp servers and this gateway with:
+#   powershell -ExecutionPolicy Bypass -File scripts\start_vulkan_product.ps1
 server:
   host: 127.0.0.1
   port: 8000
@@ -32,15 +33,24 @@ backends:
     openai:
       base_url: http://127.0.0.1:8001/v1
       timeout_s: 180.0
-  vulkan-strong:
+  vulkan-medium:
     type: openai_http
     max_inflight: 8
     openai:
       base_url: http://127.0.0.1:8002/v1
       timeout_s: 180.0
+  vulkan-strong:
+    type: openai_http
+    max_inflight: 8
+    openai:
+      base_url: http://127.0.0.1:8003/v1
+      timeout_s: 300.0
 tiers:
   small:
     primary: {backend: vulkan-small, model: qwen-small}
+    fallback: null
+  medium:
+    primary: {backend: vulkan-medium, model: qwen-medium}
     fallback: null
   strong:
     primary: {backend: vulkan-strong, model: qwen-strong}
@@ -54,29 +64,45 @@ routing:
       rules:
         - name: structured-extraction
           tier: small
-          description: Structured JSON extraction is routed to the faster small model; rules were selected on dev data.
+          description: Structured JSON extraction and simple formatting go to the fast 0.5B tier.
           patterns:
             - "Return only the JSON object"
         - name: closed-set-classification
-          tier: strong
-          description: Closed-set classification routes to the stronger model.
+          tier: medium
+          description: Closed-set classification and straightforward labeling go to the balanced 3B tier.
           patterns:
             - "Classify the customer message into exactly one label"
-    learned:
-      type: learned
-      artifact: router_learned.json
+        - name: grounded-qa
+          tier: medium
+          description: Short grounded questions over a supplied passage go to the balanced 3B tier.
+          patterns:
+            - "Use the passage to answer the question"
+        - name: math-reasoning
+          tier: strong
+          description: Multi-step arithmetic and word problems go to the strong 14B tier.
+          patterns:
+            - "Give only the final number"
+        - name: code-tracing
+          tier: strong
+          description: Code tracing and programming reasoning go to the strong 14B tier.
+          patterns:
+            - "What does the following Python code print"
     always_small:
       type: constant
       tier: small
+    always_medium:
+      type: constant
+      tier: medium
     always_strong:
       type: constant
       tier: strong
-# Same shadow-price assumption as the ROCm config, applied to measured backend wall time.
-# For real hosted-API pricing use input_per_million / output_per_million instead.
+# Shadow-price assumption on measured backend wall time, for relative cost comparison only.
 pricing:
   currency: USD
   models:
     qwen-small:
+      compute_per_second_usd: 0.0000555556
+    qwen-medium:
       compute_per_second_usd: 0.0000555556
     qwen-strong:
       compute_per_second_usd: 0.0000555556

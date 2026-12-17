@@ -88,7 +88,7 @@ def main() -> int:
         pass
     parser = argparse.ArgumentParser(description="Chat with the local LLM gateway.")
     parser.add_argument("question", nargs="*", help="Optional single question. Omit for interactive mode.")
-    parser.add_argument("--model", default="auto", help="auto (default), small, strong, or route:rules")
+    parser.add_argument("--model", default="auto", help="auto (default), small, medium, strong, or route:rules")
     parser.add_argument("--max-tokens", type=int, default=256)
     args = parser.parse_args()
     question = " ".join(args.question).strip()
@@ -103,7 +103,7 @@ def main() -> int:
             return 0 if answer(client, question, args.model, args.max_tokens) else 1
         print("Local LLM Gateway chat")
         print("Type your question and press Enter. Type exit or quit to stop.")
-        print("Model selection: auto routes easy requests to the small model and harder ones to the strong model.")
+        print("Model selection: auto routes easy requests to small, medium tasks to the 3B model, and hard reasoning to the 14B strong model.")
         while True:
             try:
                 prompt = input("\nYou: ").strip()

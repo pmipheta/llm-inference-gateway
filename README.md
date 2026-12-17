@@ -2,7 +2,7 @@
 
 A production-minded, portfolio-ready **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
 
-Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths now work:** the native ROCm/PyTorch engine (Qwen2.5 bf16) and a faster llama.cpp Vulkan engine (Q4_K_M GGUF). See [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md) for the ROCm root cause and fix, [reports/rocm_gpu_fixed/README.md](reports/rocm_gpu_fixed/README.md) and [reports/vulkan_gpu/README.md](reports/vulkan_gpu/README.md) for real GPU measurements, and [reports/cpu_fallback/REPORT.md](reports/cpu_fallback/REPORT.md) for the historical held-out model-quality evaluation that ran while ROCm was broken.
+Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths work:** the native ROCm/PyTorch engine and the faster llama.cpp Vulkan engine. The current Vulkan setup is **Option B, a three-tier GPU stack**: Fast Qwen2.5-0.5B Q4_K_M, Medium Qwen2.5-3B Q4_K_M, and Strong Qwen2.5-14B Q5_K_M. See [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md), [reports/vulkan_gpu_option_b/README.md](reports/vulkan_gpu_option_b/README.md), [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md), [reports/rocm_gpu_fixed/README.md](reports/rocm_gpu_fixed/README.md), and the historical [CPU-fallback evaluation report](reports/cpu_fallback/REPORT.md).
 
 ## CURRENT WORKING GPU SETUP — quick start
 
@@ -19,14 +19,22 @@ powershell -ExecutionPolicy Bypass -File scripts\start_rocm_product.ps1
 
 Wait for READY, then open http://127.0.0.1:8000/docs. Stop with scripts\stop_rocm_product.ps1. The launcher sets TEMP/TMP/TMPDIR/ROCM_COMGR_TEMP_DIR to artifacts\rocm_tmp automatically and starts both bf16 models on the GPU plus the gateway.
 
-### B. Vulkan llama.cpp (faster quantized alternative on the same GPU)
+### B. Vulkan llama.cpp — Option B three-tier GPU setup (current default)
+
+| Tier | Model | Port | Role |
+| --- | --- | ---: | --- |
+| small (Fast) | Qwen2.5-0.5B-Instruct Q4_K_M | 8001 | Structured extraction, easy formatting |
+| medium | Qwen2.5-3B-Instruct Q4_K_M | 8002 | Classification, simple grounded QA, medium tasks |
+| strong | Qwen2.5-14B-Instruct Q5_K_M | 8003 | Hard reasoning, math, coding, complex questions |
+
+All three models and the gateway run together on the 16 GB Radeon. Measured VRAM used by the three llama-server processes was about **12.1 GiB** (9.5 GiB strong + 2.0 GiB medium + 0.5 GiB fast), with roughly **1.5 GiB headroom** on the card with desktop apps open. Contexts are deliberately modest: 2048 total on fast/medium (two slots) and 4096 on strong (one slot).
 
 ```powershell
 cd C:\Users\computer\Documents\deepseek-harness\default-workspace\llm-inference-gateway
 powershell -ExecutionPolicy Bypass -File scripts\start_vulkan_product.ps1
 ```
 
-Wait for READY, then open http://127.0.0.1:8000/docs. Stop with scripts\stop_vulkan_product.ps1 before starting ROCm. Verified real GPU results: [reports/vulkan_gpu/README.md](reports/vulkan_gpu/README.md). Artifacts (binaries, GGUF models, logs) are local and ignored by git.
+Wait for READY, then open http://127.0.0.1:8000/docs or run scripts\chat.py. The launcher starts all three llama.cpp Vulkan servers and the gateway with configs/vulkan.yaml. Stop with scripts\stop_vulkan_product.ps1 before starting ROCm. Full details: [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md). Raw measurements: [reports/vulkan_gpu_option_b/README.md](reports/vulkan_gpu_option_b/README.md). The earlier two-tier Vulkan results are kept in [reports/vulkan_gpu/README.md](reports/vulkan_gpu/README.md). Model binaries and weights are local and gitignored.
 
 ### Easiest way to ask a question (no API knowledge needed)
 
@@ -40,6 +48,7 @@ Type a question, press Enter, read the streamed answer. Type exit to quit. One-s
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\chat.py "Explain caching in two sentences."
+.\.venv\Scripts\python.exe scripts\chat.py --model medium "Classify this support ticket: my invoice was charged twice."
 .\.venv\Scripts\python.exe scripts\chat.py --model strong "What is 17 + 25?"
 ```
 
@@ -49,12 +58,14 @@ Measured summary (real Radeon GPU, 8-second closed-loop levels, max_tokens 64, z
 
 | Backend + model | Concurrency 1 | Concurrency 2 | Concurrency 4 | p95 at c4 |
 | --- | --- | --- | --- | --- |
-| Vulkan llama.cpp small Q4_K_M | 6.67 req/s | 10.90 req/s | 11.24 req/s | 406 ms |
-| Vulkan llama.cpp strong Q4_K_M | 2.24 req/s | 4.03 req/s | 4.25 req/s | 1049 ms |
-| Native ROCm Transformers small bf16 | 0.84 req/s | 0.82 req/s | 0.79 req/s | 5446 ms |
-| Native ROCm Transformers strong bf16 | 0.49 req/s | 0.58 req/s | 0.53 req/s | 7869 ms |
+| Vulkan Option B small 0.5B Q4_K_M | 6.70 req/s | 11.00 req/s | 11.46 req/s | 399 ms |
+| Vulkan Option B medium 3B Q4_K_M | 2.27 req/s | 4.09 req/s | 4.29 req/s | 1054 ms |
+| Vulkan Option B strong 14B Q5_K_M | 0.42 req/s | 0.50 req/s | 0.50 req/s | 9046 ms |
+| Earlier two-tier Vulkan 3B Q4_K_M | 2.24 req/s | 4.03 req/s | 4.25 req/s | 1049 ms |
+| Native ROCm Transformers small 0.5B bf16 | 0.84 req/s | 0.82 req/s | 0.79 req/s | 5446 ms |
+| Native ROCm Transformers strong 3B bf16 | 0.49 req/s | 0.58 req/s | 0.53 req/s | 7869 ms |
 
-Vulkan is faster because llama.cpp uses optimized quantized inference and two parallel slots; the native ROCm engine is the simple eager reference engine with one lock per model. Both genuinely run on the Radeon GPU. Accuracy of Q4_K_M GGUF vs bf16 is not assumed equal; the held-out quality report covers the bf16 models.
+Option B gives a real quality jump on the strong tier: the 14B Q5_K_M replaces the 3B Q4_K_M, at roughly one fifth of the 3B tier's throughput. The 14B load-test sample counts are small (4–7 requests per level), so treat p95 as descriptive. Native ROCm uses the simpler eager reference engine; Vulkan uses optimized quantized kernels. Model precision differs across paths; do not assume equal accuracy without evaluating them separately.
 
 ---
 
@@ -63,8 +74,8 @@ Vulkan is faster because llama.cpp uses optimized quantized inference and two pa
 | Area | What it does |
 |---|---|
 | OpenAI-compatible gateway | FastAPI service exposing /health, /v1/models, /v1/chat/completions, /metrics, /admin/stats |
-| Two model tiers | small → Qwen2.5-0.5B-Instruct; strong → Qwen2.5-3B-Instruct, both bf16 |
-| Routing policies | constant small/strong, ordered keyword rules, learned standardized logistic regression |
+| Configurable model tiers | Vulkan Option B: small 0.5B Q4_K_M, medium 3B Q4_K_M, strong 14B Q5_K_M. ROCm config: small 0.5B and strong 3B in bf16. The gateway supports small / medium / strong |
+| Routing policies | Constant tiers (small/medium/strong), ordered keyword rules across three tiers, and the earlier two-tier learned logistic router experiment |
 | Caching | exact-match, tenant-scoped, LRU + TTL, deterministic temperatures only, bypass header for evaluation |
 | Rate limiting | per-client token bucket with burst, HTTP 429 + Retry-After |
 | Backpressure | per-backend async semaphore, bounded queue timeout, backend retries with exponential backoff |
@@ -285,7 +296,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 73 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 76 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 

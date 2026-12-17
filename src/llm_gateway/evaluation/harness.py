@@ -267,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the LLM gateway evaluation harness against a live gateway.")
     parser.add_argument("--gateway-url", default="http://127.0.0.1:8000")
     parser.add_argument("--dataset", required=True)
-    parser.add_argument("--model", required=True, help="small, strong, auto, route:rules, route:learned, ...")
+    parser.add_argument("--model", required=True, help="small, medium, strong, auto, route:rules, route:always_medium, ...")
     parser.add_argument("--label", required=True, help="Short label used in output file names and logs.")
     parser.add_argument("--output", required=True)
     parser.add_argument("--summary", default=None)

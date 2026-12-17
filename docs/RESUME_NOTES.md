@@ -1,5 +1,27 @@
 # Resume Notes — LLM Inference Gateway Project
 
+## OPTION B UPDATE — three-tier GPU stack with Qwen2.5-14B Q5_K_M
+
+The working Vulkan stack now serves three real GPU tiers on the 16 GB Radeon: Fast Qwen2.5-0.5B Q4_K_M (port 8001), Medium Qwen2.5-3B Q4_K_M (port 8002), and Strong Qwen2.5-14B Q5_K_M (port 8003), all behind the same gateway. The 14B model is three checksum-verified official shards totaling 10.52 GB. All three servers fit together: ~12.06 GiB dedicated for model servers, ~14.39 GiB total dedicated including desktop apps of 15.92 GiB, roughly 1.53 GiB headroom with modest contexts (2048 total fast/medium two slots; 4096 strong one slot).
+
+Real GPU routing smoke tests passed: auto extraction → 0.5B (valid JSON, 0.154 s), classification → 3B (0.079 s), grounded QA → 3B (correct, 0.103 s), math word problem → 14B (correct 48, 0.402 s), Python code trace → 14B (correct 14, 0.185 s), cache hit, and SSE stream on 14B (42, 227.8 ms backend). All HTTP 200.
+
+Real GPU 8-second closed-loop tests, max_tokens 64, zero errors:
+
+| Tier | req/s at c=1 / 2 / 4 | p95 ms at c=4 | output tok/s at c=1 |
+| --- | --- | ---: | ---: |
+| small 0.5B Q4_K_M | 6.70 / 11.00 / 11.46 | 398.5 | 378.6 |
+| medium 3B Q4_K_M | 2.27 / 4.09 / 4.29 | 1053.7 | 118.6 |
+| strong 14B Q5_K_M | 0.42 / 0.50 / 0.50 | 9046.0 | 25.1 |
+
+Strong-tier sample counts are low (4–7 per level); p95 is descriptive. 14B Q5_K_M is much slower than 3B but is a genuine capability upgrade. The gateway TierName was generalized to small/medium/strong, rule routing covers all three tiers, launcher and download scripts updated, and the test suite is now 76 passing tests. Quality of 14B and Q4/Q5 quantized models is not yet measured on the held-out suite; next step is three-tier evaluation.
+
+Updated resume bullets:
+
+- Deployed a three-tier local LLM serving stack on a 16 GB AMD Radeon RX 9060 XT using llama.cpp Vulkan: Qwen2.5-0.5B Q4_K_M for fast extraction, Qwen2.5-3B Q4_K_M for classification/grounded QA, and Qwen2.5-14B Q5_K_M for reasoning, math and code, all behind one OpenAI-compatible gateway with rule-based routing, caching, rate limiting, streaming and metrics.
+- Fit three concurrent GPU models within 16 GB VRAM (about 12.1 GiB for model servers and 1.5 GiB headroom with desktop apps) by selecting quantization and modest context sizes; verified real GPU routing and correctness across all tiers.
+- Measured real GPU throughput scaling with a closed-loop client: 0.5B 6.70→11.46 req/s, 3B 2.27→4.29 req/s, and 14B Q5_K_M 0.42→0.50 req/s from one to four clients, with zero errors; identified the 14B single-slot tier as the quality-first, latency-heavy option at ~25 output tokens/s.
+
 ## LATEST UPDATE — native ROCm repaired and verified on the Radeon GPU
 
 The GPU problem is solved. Root cause: AMD COMGR could not create its compiler temp directory (permission denied), which caused HIP to crash while building internal transfer kernels. The fix was a writable project temp directory plus upgrading the project venv to ROCm 10.2 / PyTorch 2.15. Both native ROCm and Vulkan now run real models on the AMD Radeon RX 9060 XT 16 GB.

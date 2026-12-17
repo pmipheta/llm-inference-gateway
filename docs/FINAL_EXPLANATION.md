@@ -119,3 +119,8 @@ Real GPU 8-second closed-loop measurements (zero errors; max_tokens 64):
 - Vulkan strong Q4_K_M: 2.24 / 4.03 / 4.25 req/s; p95 555 ms / 601 ms / 1049 ms.
 
 The old CPU-fallback report remains historical and clearly labelled; it is not a GPU benchmark and no longer describes the current capability. See docs/ROCM_GPU_FIX.md and reports/rocm_gpu_fixed/README.md and reports/vulkan_gpu/README.md.
+
+
+## UPDATE — Option B three-tier Vulkan stack implemented
+
+The current default Vulkan configuration is now a three-tier real GPU stack: Fast Qwen2.5-0.5B Q4_K_M, Medium Qwen2.5-3B Q4_K_M, and Strong Qwen2.5-14B Q5_K_M (three checksum-verified official shards). All three run together on the Radeon RX 9060 XT 16 GB. Measured dedicated VRAM: ~9.5 GiB strong + ~2.0 GiB medium + ~0.5 GiB fast = ~12.1 GiB for the servers; ~14.4 GiB total dedicated including desktop apps, about 1.5 GiB headroom. Routing verified through the gateway: extraction→0.5B, classification and grounded QA→3B, math and code→14B; caching and streaming passed. Real 8-second GPU load tests with zero errors: small 6.70→11.46 req/s, medium 2.27→4.29 req/s, strong 14B Q5_K_M 0.42→0.50 req/s from concurrency 1→4; 14B decodes ~25 output tokens/s with one slot and is deliberately the quality-first, slow tier. Gateway tiers generalized to small/medium/strong, launcher now starts all three servers, 76 tests pass. See docs/OPTION_B_3TIER.md and reports/vulkan_gpu_option_b/README.md. The 14B/quantized model quality has not yet been re-evaluated on the held-out suite; the existing held-out quality report remains for the earlier bf16 0.5B/3B models.
