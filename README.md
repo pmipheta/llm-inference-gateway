@@ -4,6 +4,18 @@
 
 **New to this project? Start with [PROJECT_GUIDE.md](PROJECT_GUIDE.md)** — a plain-English walkthrough with architecture diagrams, results, commands and a glossary.
 
+## Architecture diagrams
+
+![Gateway architecture](docs/diagrams/gateway-architecture.png)
+
+*The client calls the gateway on port 8000, which routes to local Qwen2.5 tiers on the Radeon GPU. Grounded Auto, RAG, verified tools and the agent team use the gateway; the agent workflow and verified tools are shown in the quality-workflows zone.*
+
+![Grounded Auto routing flowchart](docs/diagrams/grounded-auto-flow.png)
+
+*Grounded Auto classifies the task family, then routes to verified math, safe code tracing, RAG with citation audit, or always-strong fallback.*
+
+See [PROJECT_GUIDE.md](PROJECT_GUIDE.md) for the full plain-English explanation.
+
 **Portfolio deployment:** the public GitHub Pages site is a static showcase and does not require your PC to be online. The interactive chat UI is served locally at http://127.0.0.1:8000/demo while the strong-only stack is running.
 
 ![Portfolio site preview](docs/screenshots/portfolio.png)
