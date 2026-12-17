@@ -1,5 +1,22 @@
 # Resume Notes — LLM Inference Gateway Project
 
+## LATEST UPDATE — quality-first agent team layer
+
+Built a planner → strong workers → independent reviewer orchestration layer above the gateway. It uses Pydantic task contracts (objective, inputs, constraints, acceptance criteria, tool allow-list, budget), bounded retries (max1 review/revision round), structured AgentResult/ReviewResult validation, a quality-first strong-worker floor, strong escalation for empty results, and a strict reviewer that independently checks exact formats. Safe reusable tools: AST calculator, policy lookup from approved support policies, restricted Python snippet interpreter for code tracing (blocks imports/attributes/while/files). SQLite logs every run/step; approved runs become lexical episodic memory.
+
+Frozen held-out agent test (20 prompts, 4 per category, memory off): agent team **18/20 = 90%** vs always-strong **16/20 = 80%**, always-medium 14/20, always-small 12/20. Agent fixed three strong misses (code-test-011, math-test-011, math-test-016) and lost one strong success (extraction format). Dev main run 19/20; the single code failure was a general tool-argument escaping bug, fixed and targeted rerun passed. Live ticket triage used policy_lookup and returned approved billing JSON; similar follow-up retrieved memory.
+
+Cost is honest: agent average **23.9 s end-to-end** and **3,242 tokens** per task vs ~0.43 s backend and ~92 tokens for one strong call (~55x latency, ~35x tokens). Quality-first only; keep learned_v2 for cheap routing.
+
+Feedback pipeline: scripts/export_agent_feedback.py exports verified single-tier runs, excludes evaluation logs by metadata.agent_eval, and reports readiness. Only4 real single-tier logs at time of writing (<50 required) so router retraining was NOT run. No self-modifying code or automatic retraining.
+
+New resume bullets:
+- Built a quality-first agent team layer above an OpenAI-compatible LLM gateway: Pydantic contracts, planner/worker/reviewer roles, bounded retries, independent review, tool allow-lists, SQLite audit logging and episodic memory.
+- Added safe calculator, support-policy lookup and restricted Python-snippet verification tools; agent team reached 18/20 (90%) on a frozen held-out set vs 16/20 (80%) for single strong, at a documented ~55x latency and ~35x token cost.
+- Added feedback export with evaluation-log exclusion and readiness gating for future router retraining; 86 tests passing.
+
+See docs/AGENT_TEAM.md, reports/agent_v1/README.md, docs/ROUTER_V2.md.
+
 ## LATEST UPDATE — Vulkan slot tuning + improved learned router v2
 
 **Serving optimization (real GPU, same 8-second load test):** Small stays at 2 slots / 2048 total context. Medium moved from 2 to 4 slots with 4096 total context (1024 per slot): c4 throughput 4.287 → 5.865 req/s (+36.8%). Strong 14B Q5_K_M moved from 1 to 2 slots with 4096 total context (2048 per slot): c2 0.498 → 0.851 req/s (+70.9%), c4 0.503 → 0.830 req/s (+65.0%), c4 p95 9.046 → 5.591 s (−38%). Small stayed at its low-latency setting after a 4-slot trial produced a worse tail for negligible gain. All three servers still use ~12.1 GiB dedicated VRAM, total dedicated ~14.39 GiB of 15.92 GiB, ~1.5 GiB headroom.

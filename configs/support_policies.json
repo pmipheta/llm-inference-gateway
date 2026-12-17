@@ -1,0 +1,34 @@
+{
+  "policies": [
+    {
+      "topic": "billing",
+      "title": "Billing and refunds",
+      "text": "Billing issues include duplicate charges, missing discounts, incorrect plan charges, late fees, invoice corrections, and refund requests. Never promise a refund before eligibility is confirmed. Acknowledge the charge, ask for the invoice or charge date if it is not already present, and explain that the billing team will review the account."
+    },
+    {
+      "topic": "technical",
+      "title": "Technical support",
+      "text": "Technical issues include app crashes, errors, broken sync, export problems, login or client problems, and API failures. Ask for the exact error message, app version, operating system, and steps to reproduce when those facts are missing. Do not invent error codes or claim the issue is fixed."
+    },
+    {
+      "topic": "account",
+      "title": "Account and workspace",
+      "text": "Account issues include profile changes, deletion requests, administrators, single sign-on, workspace ownership, privacy settings, and data export requests. Verify account ownership before making changes. Sensitive account changes may require a second verification step."
+    },
+    {
+      "topic": "shipping",
+      "title": "Shipping and delivery",
+      "text": "Shipping issues include delayed parcels, missing items, returns to sender, delivery address questions, and delivery upgrades. Ask for the order number and tracking number if missing. Do not guarantee a delivery date that is not provided in the ticket."
+    },
+    {
+      "topic": "privacy",
+      "title": "Privacy and data handling",
+      "text": "Do not include passwords, full card numbers, government identifiers, or other unnecessary sensitive data in a reply. Never ask the customer to send a password in chat."
+    },
+    {
+      "topic": "tone",
+      "title": "Reply quality",
+      "text": "Use a polite, concise, professional tone. Acknowledge the customer's problem, state the next step clearly, and avoid making promises that are not supported by the ticket or policy. If information is missing, ask one focused question."
+    }
+  ]
+}

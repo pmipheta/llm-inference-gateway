@@ -1,0 +1,27 @@
+{
+  "selection": "per category, indices 0,5,10,15 of original split order",
+  "sets": {
+    "dev": {
+      "count": 20,
+      "categories": {
+        "classification": 4,
+        "code": 4,
+        "extraction": 4,
+        "grounded_qa": 4,
+        "math": 4
+      },
+      "sha256": "51d3684bb2dc1eb855c1226416980737b1868a4ea6ad6a903658047dfe0b7ff2"
+    },
+    "test": {
+      "count": 20,
+      "categories": {
+        "classification": 4,
+        "code": 4,
+        "extraction": 4,
+        "grounded_qa": 4,
+        "math": 4
+      },
+      "sha256": "48f81832d6de0cbbbb45420b8ecbe7bddb5b5eeeccaa282e991a9a8aa169c9ec"
+    }
+  }
+}

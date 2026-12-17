@@ -54,6 +54,21 @@ Type a question, press Enter, read the streamed answer. Type exit to quit. One-s
 
 With model `auto`, the default `learned_v2` router sends high-confidence easy prompts to small and escalates uncertain or hard prompts to strong; it is quality-first and does not currently select medium on the test suite. Use `--model route:rules` for the cheaper keyword rules (extraction→small, classification/grounded QA→medium, math/code→strong), or force small/medium/strong explicitly. Or open http://127.0.0.1:8000/docs in a browser and use POST /v1/chat/completions interactively.
 
+### Quality-first agent team (new)
+
+A planner → strong workers → independent reviewer layer sits above the gateway. It uses structured Pydantic contracts, bounded retries, safe tools (calculator, support-policy lookup, restricted Python snippet verification), SQLite audit logs, and approved-run episodic memory. It never changes model weights and never executes arbitrary shell commands.
+
+```powershell
+# with the optimized Vulkan stack running
+.\.venv\Scripts\python.exe -m llm_gateway.agents "Your task here."
+.\.venv\Scripts\python.exe -m llm_gateway.agents "Your ticket task" --task-type ticket_triage --json
+.\.venv\Scripts\python.exe -m llm_gateway.agents "Your task" --no-memory
+```
+
+Evaluation on 20 frozen held-out prompts (4 per category, memory off): **agent team 18/20 = 90%** vs **single always-strong 16/20 = 80%**, rules 74% on the full100. The agent fixed three strong misses (code/math) and lost one extraction format case. Cost: average **23.9 s** end-to-end and ~3,242 tokens per task vs ~0.43 s backend latency and ~92 tokens for one strong call — about 35× tokens and 55× latency. Use it for quality-first work; use the cheap learned router for routine traffic.
+
+Details: [docs/AGENT_TEAM.md](docs/AGENT_TEAM.md) and [reports/agent_v1/README.md](reports/agent_v1/README.md). Real runs are logged to gitignored artifacts/agent_runs.sqlite3. Feedback export excludes evaluation logs and is gated (not enough real runs yet to retrain the router).
+
 Measured summary (real Radeon GPU, 8-second closed-loop levels, max_tokens 64, zero errors):
 
 | Backend + model | Concurrency 1 | Concurrency 2 | Concurrency 4 | p95 at c4 |
@@ -297,7 +312,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 77 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 86 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 

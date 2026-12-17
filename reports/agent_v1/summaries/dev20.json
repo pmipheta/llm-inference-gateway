@@ -1,0 +1,35 @@
+{
+  "dataset": "eval/datasets/agent_dev_20.jsonl",
+  "n": 20,
+  "correct": 19,
+  "accuracy": 0.95,
+  "approved_rate": 0.95,
+  "avg_latency_ms": 24881.725,
+  "avg_prompt_tokens": 2930.7,
+  "avg_completion_tokens": 426.25,
+  "total_wall_s": 498.0318425000005,
+  "memory_enabled": false,
+  "per_category": {
+    "classification": {
+      "n": 4,
+      "accuracy": 1.0
+    },
+    "code": {
+      "n": 4,
+      "accuracy": 0.75
+    },
+    "extraction": {
+      "n": 4,
+      "accuracy": 1.0
+    },
+    "grounded_qa": {
+      "n": 4,
+      "accuracy": 1.0
+    },
+    "math": {
+      "n": 4,
+      "accuracy": 1.0
+    }
+  },
+  "generated_at_utc": "2026-12-17T13:59:21.159520+00:00"
+}

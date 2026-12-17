@@ -21,3 +21,7 @@ artifacts/runtime/
 artifacts/rocm_tmp/
 reports/**/tmp/
 *.tmp
+artifacts/*.sqlite3
+artifacts/*.sqlite3-*
+artifacts/agent_feedback*.jsonl
+artifacts/agent_feedback*.report.json
