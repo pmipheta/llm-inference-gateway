@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Inference Gateway — architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper:#f7f3ff; --color-ink:#171230; --color-muted:#5a5478; --color-accent:#c94f12; --font-sans:'Geist',system-ui,sans-serif; --font-serif:'Instrument Serif',serif; --font-mono:'Geist Mono',ui-monospace,monospace; }
+    body { font-family:var(--font-sans); background:var(--color-paper); color:var(--color-ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:3rem 2rem; }
+    .frame { max-width:1200px; width:100%; min-width:0; }
+    .diagram-container { width:100%; overflow-x:auto; }
+    .eyebrow { font-family:var(--font-mono); font-size:.66rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--color-muted); margin-bottom:.5rem; }
+    h1 { font-family:var(--font-serif); font-size:clamp(1.5rem,2.4vw + .75rem,2rem); font-weight:400; letter-spacing:-.02em; line-height:1.15; color:var(--color-ink); margin-bottom:1.5rem; }
+    svg { width:100%; min-width:1120px; display:block; }
+    @media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · LLM Inference Gateway</p>
+    <h1>One gateway, a local GPU, and grounded quality workflows.</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1120 820" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gateway-architecture-title gateway-architecture-desc">
+        <title id="gateway-architecture-title">LLM Inference Gateway architecture</title>
+        <desc id="gateway-architecture-desc">A client calls the gateway on port 8000, which routes to Qwen2.5 model tiers on an AMD Radeon GPU; Grounded Auto and an agent team use the gateway, while RAG and verified tools support grounded answers.</desc>
+        <defs>
+          <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(23,18,48,0.12)"/></pattern>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5a5478"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c94f12"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f7f3ff"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.5"/>
+
+        <!-- zones -->
+        <rect x="40" y="64" width="1040" height="300" rx="8" fill="rgba(23,18,48,0.02)" stroke="rgba(23,18,48,0.12)" stroke-width="0.8"/>
+        <rect x="56" y="78" width="112" height="14" rx="2" fill="#f7f3ff"/>
+        <text x="62" y="88" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.16em">REQUEST PATH</text>
+        <rect x="40" y="400" width="1040" height="300" rx="8" fill="rgba(23,18,48,0.02)" stroke="rgba(23,18,48,0.12)" stroke-width="0.8"/>
+        <rect x="56" y="414" width="168" height="14" rx="2" fill="#f7f3ff"/>
+        <text x="62" y="424" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.16em">QUALITY WORKFLOWS</text>
+
+        <!-- arrows: drawn before nodes -->
+        <line x1="260" y1="156" x2="320" y2="156" stroke="#c94f12" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <line x1="550" y1="156" x2="650" y2="156" stroke="#c94f12" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <path d="M435,204 V268 Q435,276 443,276 H650" fill="none" stroke="#5a5478" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <line x1="320" y1="518" x2="390" y2="518" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+        <path d="M280,470 V392 Q280,384 288,384 H342 Q350,384 350,376 V204" fill="none" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+        <path d="M790,470 V358 Q790,350 782,350 H520 Q512,350 512,342 V204" fill="none" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+
+        <!-- arrow labels -->
+        <rect x="407" y="230" width="56" height="14" rx="2" fill="#f7f3ff"/>
+        <text x="435" y="240" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OPTIONAL</text>
+        <rect x="246" y="414" width="68" height="14" rx="2" fill="#f7f3ff"/>
+        <text x="280" y="424" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">USES API</text>
+        <rect x="748" y="410" width="68" height="14" rx="2" fill="#f7f3ff"/>
+        <text x="782" y="420" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">USES API</text>
+
+        <!-- request path nodes -->
+        <rect x="70" y="118" width="190" height="76" rx="6" fill="#fffdf8" stroke="#5a5478" stroke-width="1"/>
+        <text x="165" y="150" fill="#171230" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Client apps</text>
+        <text x="165" y="168" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">OpenAI API · browser /demo</text>
+
+        <rect x="320" y="108" width="230" height="96" rx="6" fill="rgba(255,122,51,0.14)" stroke="#c94f12" stroke-width="1.5"/>
+        <text x="435" y="142" fill="#171230" font-size="15" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Gateway :8000</text>
+        <text x="435" y="160" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">auth · cache · rate limits</text>
+        <text x="435" y="176" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">retries · streaming · metrics</text>
+
+        <rect x="650" y="112" width="230" height="88" rx="6" fill="#edffd3" stroke="#171230" stroke-width="1"/>
+        <text x="765" y="144" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Qwen2.5 14B · strong</text>
+        <text x="765" y="162" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Q5_K_M · always_strong default</text>
+        <text x="765" y="178" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">AMD Radeon · Vulkan</text>
+
+        <rect x="650" y="232" width="230" height="88" rx="6" fill="#fff1d6" stroke="#171230" stroke-width="1"/>
+        <text x="765" y="264" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Optional tiers</text>
+        <text x="765" y="282" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Qwen2.5 0.5B · 3B</text>
+        <text x="765" y="298" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">rules · learned · cascades</text>
+
+        <!-- quality workflows -->
+        <rect x="70" y="470" width="250" height="96" rx="6" fill="#e7e9ff" stroke="#171230" stroke-width="1"/>
+        <text x="195" y="503" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Grounded Auto</text>
+        <text x="195" y="521" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">task-family classifier</text>
+        <text x="195" y="537" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">verified tools → strong fallback</text>
+
+        <rect x="390" y="470" width="240" height="96" rx="6" fill="#ffe0ef" stroke="#171230" stroke-width="1"/>
+        <text x="510" y="503" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">RAG + verified tools</text>
+        <text x="510" y="521" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">BM25 · citations · safe Python</text>
+        <text x="510" y="537" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">93 Wikipedia extracts</text>
+
+        <rect x="710" y="470" width="220" height="96" rx="6" fill="#e1f8ff" stroke="#171230" stroke-width="1"/>
+        <text x="820" y="503" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Agent team</text>
+        <text x="820" y="521" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">planner → workers → reviewer</text>
+        <text x="820" y="537" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">contracts · SQLite memory</text>
+
+        <!-- legend -->
+        <line x1="40" y1="738" x2="1080" y2="738" stroke="rgba(23,18,48,0.14)" stroke-width="0.8"/>
+        <line x1="44" y1="768" x2="76" y2="768" stroke="#c94f12" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <text x="86" y="771" fill="#5a5478" font-size="9" font-family="'Geist', sans-serif">primary request path</text>
+        <line x1="236" y1="768" x2="268" y2="768" stroke="#5a5478" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="278" y="771" fill="#5a5478" font-size="9" font-family="'Geist', sans-serif">optional or indirect path</text>
+        <text x="1080" y="771" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.06em">LLM INFERENCE GATEWAY · 2026</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

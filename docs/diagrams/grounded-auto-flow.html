@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grounded Auto — routing flow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper:#f7f3ff; --color-ink:#171230; --color-muted:#5a5478; --color-accent:#c94f12; --font-sans:'Geist',system-ui,sans-serif; --font-serif:'Instrument Serif',serif; --font-mono:'Geist Mono',ui-monospace,monospace; }
+    body { font-family:var(--font-sans); background:var(--color-paper); color:var(--color-ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:3rem 2rem; }
+    .frame { max-width:1200px; width:100%; min-width:0; }
+    .diagram-container { width:100%; overflow-x:auto; }
+    .eyebrow { font-family:var(--font-mono); font-size:.66rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--color-muted); margin-bottom:.5rem; }
+    h1 { font-family:var(--font-serif); font-size:clamp(1.5rem,2.4vw + .75rem,2rem); font-weight:400; letter-spacing:-.02em; line-height:1.15; color:var(--color-ink); margin-bottom:1.5rem; }
+    svg { width:100%; min-width:1000px; display:block; }
+    @media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Grounded Auto</p>
+    <h1>How a question chooses a reasoning path.</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 880" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grounded-auto-flow-title grounded-auto-flow-desc">
+        <title id="grounded-auto-flow-title">Grounded Auto routing flow</title>
+        <desc id="grounded-auto-flow-desc">A task-family classifier checks whether a question is math, fenced code, or a knowledge question, then routes to verified math, the safe Python interpreter, or RAG with citation audit; anything else falls back to always-strong.</desc>
+        <defs>
+          <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(23,18,48,0.12)"/></pattern>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5a5478"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c94f12"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f7f3ff"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.5"/>
+
+        <!-- arrows -->
+        <line x1="500" y1="140" x2="500" y2="180" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+        <line x1="600" y1="240" x2="720" y2="240" stroke="#c94f12" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <line x1="500" y1="300" x2="500" y2="340" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+        <line x1="600" y1="400" x2="720" y2="400" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+        <line x1="500" y1="460" x2="500" y2="500" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+        <line x1="600" y1="560" x2="720" y2="560" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+        <line x1="500" y1="620" x2="500" y2="680" stroke="#5a5478" stroke-width="1.1" marker-end="url(#arrow)"/>
+
+        <!-- arrow labels -->
+        <rect x="646" y="222" width="26" height="14" rx="2" fill="#f7f3ff"/><text x="659" y="232" fill="#c94f12" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YES</text>
+        <rect x="508" y="307" width="24" height="14" rx="2" fill="#f7f3ff"/><text x="520" y="317" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NO</text>
+        <rect x="646" y="382" width="26" height="14" rx="2" fill="#f7f3ff"/><text x="659" y="392" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YES</text>
+        <rect x="508" y="467" width="24" height="14" rx="2" fill="#f7f3ff"/><text x="520" y="477" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NO</text>
+        <rect x="646" y="542" width="26" height="14" rx="2" fill="#f7f3ff"/><text x="659" y="552" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YES</text>
+        <rect x="508" y="637" width="24" height="14" rx="2" fill="#f7f3ff"/><text x="520" y="647" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NO</text>
+
+        <!-- classifier -->
+        <rect x="380" y="80" width="240" height="60" rx="6" fill="#e7e9ff" stroke="#171230" stroke-width="1"/>
+        <text x="500" y="108" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Task-family classifier</text>
+        <text x="500" y="125" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">TF-IDF + logistic regression · 99%</text>
+
+        <!-- decisions -->
+        <polygon points="500,180 600,240 500,300 400,240" fill="#fffdf8" stroke="#171230" stroke-width="1"/>
+        <text x="500" y="238" fill="#171230" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Math word</text>
+        <text x="500" y="253" fill="#171230" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">problem?</text>
+
+        <polygon points="500,340 600,400 500,460 400,400" fill="#fffdf8" stroke="#171230" stroke-width="1"/>
+        <text x="500" y="398" fill="#171230" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Fenced code</text>
+        <text x="500" y="413" fill="#171230" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">snippet?</text>
+
+        <polygon points="500,500 600,560 500,620 400,560" fill="#fffdf8" stroke="#171230" stroke-width="1"/>
+        <text x="500" y="558" fill="#171230" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Knowledge</text>
+        <text x="500" y="573" fill="#171230" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">question?</text>
+
+        <!-- actions -->
+        <rect x="720" y="200" width="220" height="80" rx="6" fill="#edffd3" stroke="#c94f12" stroke-width="1.4"/>
+        <text x="830" y="233" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Verified math</text>
+        <text x="830" y="251" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">model writes Python → interpreter</text>
+        <text x="830" y="266" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">82.5% on math subset</text>
+
+        <rect x="720" y="360" width="220" height="80" rx="6" fill="#e1f8ff" stroke="#171230" stroke-width="1"/>
+        <text x="830" y="393" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Verified code trace</text>
+        <text x="830" y="411" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">extract snippet → restricted run</text>
+        <text x="830" y="426" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">exact printed stdout</text>
+
+        <rect x="720" y="520" width="220" height="80" rx="6" fill="#ffe0ef" stroke="#171230" stroke-width="1"/>
+        <text x="830" y="553" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">RAG answer</text>
+        <text x="830" y="571" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">BM25 evidence + citation audit</text>
+        <text x="830" y="586" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">invalid citation → fallback</text>
+
+        <rect x="380" y="680" width="240" height="72" rx="6" fill="#fff1d6" stroke="#171230" stroke-width="1"/>
+        <text x="500" y="710" fill="#171230" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Always-strong fallback</text>
+        <text x="500" y="728" fill="#5a5478" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">other families · failed verification</text>
+
+        <!-- annotation -->
+        <text x="64" y="684" fill="#5a5478" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">If verification or evidence fails,</text>
+        <text x="64" y="702" fill="#5a5478" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">the request falls back</text>
+        <text x="64" y="720" fill="#5a5478" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">to always-strong.</text>
+
+        <!-- legend -->
+        <line x1="40" y1="786" x2="960" y2="786" stroke="rgba(23,18,48,0.14)" stroke-width="0.8"/>
+        <rect x="44" y="808" width="20" height="14" rx="3" fill="#fffdf8" stroke="#171230" stroke-width="1"/>
+        <text x="72" y="819" fill="#5a5478" font-size="9" font-family="'Geist', sans-serif">action</text>
+        <polygon points="178,815 190,808 202,815 190,822" fill="#fffdf8" stroke="#171230" stroke-width="1"/>
+        <text x="210" y="819" fill="#5a5478" font-size="9" font-family="'Geist', sans-serif">decision</text>
+        <line x1="310" y1="815" x2="342" y2="815" stroke="#c94f12" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="352" y="819" fill="#5a5478" font-size="9" font-family="'Geist', sans-serif">verified path</text>
+        <text x="960" y="819" fill="#5a5478" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.06em">GROUNDED AUTO · 78.5% BENCHMARK</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

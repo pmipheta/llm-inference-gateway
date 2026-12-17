@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml) · [Portfolio site](https://pmipheta.github.io/llm-inference-gateway/)
 
+**New to this project? Start with [PROJECT_GUIDE.md](PROJECT_GUIDE.md)** — a plain-English walkthrough with architecture diagrams, results, commands and a glossary.
+
 **Portfolio deployment:** the public GitHub Pages site is a static showcase and does not require your PC to be online. The interactive chat UI is served locally at http://127.0.0.1:8000/demo while the strong-only stack is running.
 
 ![Portfolio site preview](docs/screenshots/portfolio.png)
