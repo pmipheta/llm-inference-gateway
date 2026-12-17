@@ -1,0 +1,46 @@
+{
+  "dataset": "eval/datasets/real_bench_200.jsonl",
+  "label": "learned_v4",
+  "model": "route:learned_v4",
+  "n": 200,
+  "correct": 139,
+  "accuracy": 0.695,
+  "per_category": {
+    "classification": {
+      "n": 40,
+      "correct": 39,
+      "accuracy": 0.975
+    },
+    "code": {
+      "n": 40,
+      "correct": 33,
+      "accuracy": 0.825
+    },
+    "grounded_qa": {
+      "n": 40,
+      "correct": 30,
+      "accuracy": 0.75
+    },
+    "knowledge": {
+      "n": 40,
+      "correct": 23,
+      "accuracy": 0.575
+    },
+    "math": {
+      "n": 40,
+      "correct": 14,
+      "accuracy": 0.35
+    }
+  },
+  "avg_latency_ms": 2862.63733,
+  "p95_latency_ms": 13744.485,
+  "avg_prompt_tokens": 159.48,
+  "avg_completion_tokens": 21.895,
+  "served_models": {
+    "qwen-small": 25,
+    "qwen-strong": 175
+  },
+  "errors": 0,
+  "total_wall_s": 459.9010591999977,
+  "generated_at_utc": "2026-12-17T16:24:40.678254+00:00"
+}

@@ -1,0 +1,45 @@
+{
+  "dataset": "eval\\datasets\\real_dev_500.jsonl",
+  "label": "realdev500_small",
+  "model": "small",
+  "n": 500,
+  "correct": 181,
+  "accuracy": 0.362,
+  "per_category": {
+    "classification": {
+      "n": 100,
+      "correct": 25,
+      "accuracy": 0.25
+    },
+    "code": {
+      "n": 100,
+      "correct": 33,
+      "accuracy": 0.33
+    },
+    "grounded_qa": {
+      "n": 100,
+      "correct": 71,
+      "accuracy": 0.71
+    },
+    "knowledge": {
+      "n": 100,
+      "correct": 39,
+      "accuracy": 0.39
+    },
+    "math": {
+      "n": 100,
+      "correct": 13,
+      "accuracy": 0.13
+    }
+  },
+  "avg_latency_ms": 88.618002,
+  "p95_latency_ms": 348.27,
+  "avg_prompt_tokens": 130.788,
+  "avg_completion_tokens": 29.3,
+  "served_models": {
+    "qwen-small": 500
+  },
+  "errors": 0,
+  "total_wall_s": 62.96280619999743,
+  "generated_at_utc": "2026-12-17T16:04:55.420025+00:00"
+}

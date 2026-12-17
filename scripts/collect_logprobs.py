@@ -28,11 +28,16 @@ def main() -> int:
     models = {"small": "qwen-small", "medium": "qwen-medium", "strong": "qwen-strong"}
     output = ROOT / args.output
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text("", encoding="utf-8")
+    existing = load(output) if output.exists() else []
+    done = {(record["tier"], record["id"]) for record in existing}
+    if not existing:
+        output.write_text("", encoding="utf-8")
     client = httpx.Client(timeout=300.0)
     for tier in tiers:
         url = f"http://127.0.0.1:{ports[tier]}/v1/chat/completions"
         for index, item in enumerate(items, start=1):
+            if (tier, item["id"]) in done:
+                continue
             started = time.perf_counter()
             response = client.post(
                 url,

@@ -38,7 +38,7 @@ Per-category strong: classification 97%, code 82%, grounded QA 78%, knowledge 60
 
 - On realistic public tasks, **routers trained on the synthetic suite do not reproduce their synthetic gains**. learned_v2 (69.0%) is 1.5 points below always-strong (70.5%) and slower than rules (69.5% at 872 ms). learned_v3 is much worse (55.5%). learned_v3_quality is close to strong (70.0% vs 70.5%) but saves little latency.
 - Always-strong is the accuracy leader on this benchmark. The difference from v3_quality is one prompt; the benchmark is 200 items and should not be over-interpreted.
-- Default remains learned_v2 for now because the realistic benchmark is new and small; this result is a warning that routing needs realistic development data, not a reason to claim improvement. Next: collect realistic dev examples and recalibrate/re-train routers, then confirm on another held-out realistic set.
+- Follow-up: built realistic dev500 from separate public splits, trained v4 and calibrated global/per-category cascades. They did not beat strong: v4 69.5%, real-dev global cascade68.5%, per-category cascade68.5%. Quality-first default was therefore switched to **always_strong**; rules remains the cheaper option. See reports/real_dev/README.md.
 
 ## Confidence cascade prototype
 

@@ -48,20 +48,31 @@ def main() -> int:
         items = items[: args.limit]
     output = ROOT / args.output
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text("", encoding="utf-8")
+    records = load(output) if output.exists() else []
+    done = {record["id"] for record in records}
+    if not records:
+        output.write_text("", encoding="utf-8")
     client = httpx.Client(base_url=args.gateway, timeout=600.0)
-    records = []
     started = time.perf_counter()
     for index, item in enumerate(items, start=1):
+        if item["id"] in done:
+            continue
         prompt = item["messages"][0]["content"]
         t0 = time.perf_counter()
         error = None
         try:
-            response = client.post(
-                "/v1/chat/completions",
-                headers={"x-gateway-no-cache": "true", "x-client-id": "real-benchmark"},
-                json={"model": args.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.0, "max_tokens": item["max_tokens"]},
-            )
+            response = None
+            for _attempt in range(8):
+                t0 = time.perf_counter()
+                response = client.post(
+                    "/v1/chat/completions",
+                    headers={"x-gateway-no-cache": "true", "x-client-id": "real-benchmark"},
+                    json={"model": args.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.0, "max_tokens": item["max_tokens"]},
+                )
+                if response.status_code == 429:
+                    time.sleep(max(1.0, min(5.0, float(response.headers.get("retry-after", "1")))))
+                    continue
+                break
             elapsed = (time.perf_counter() - t0) * 1000
             response.raise_for_status()
             data = response.json()

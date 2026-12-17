@@ -146,3 +146,8 @@ Generated1,000 new dev-only questions (200/category), collected3,000 new real GP
 ## UPDATE — realistic public benchmark and confidence cascade
 
 Added frozen 200-item realistic benchmark: GSM8K40 math, SQuAD v2 40 grounded QA, MMLU40 knowledge, Banking77 40 classification, HumanEval40 code execution tests. Results: strong70.5%, rules69.5%, learned_v2 69.0%, learned_v3 55.5%, learned_v3_quality70.0%, confidence cascade66.5%, medium61%, small24.5%. The synthetic router gains did not generalize to public tasks. The cascade using mean token logprob thresholds looked good on dev (81.6%) but was overconfident on realistic data. No default policy was changed. Added label-grader case-insensitive fix, HumanEval execution grader, CI workflow. See docs/REALISTIC_BENCHMARK.md and reports/real_bench/README.md.
+
+
+## UPDATE — realistic dev follow-up and quality-first default
+
+Built real_dev_500 from separate public splits (GSM8K train, SQuAD v2 train, MMLU validation, Banking77 train, MBPP sanitized). Collected 1500 zero-error GPU outcomes: small36.2%, medium60.8%, strong69.0%. Trained learned_v4 on realistic dev only: OOF69.4%, frozen benchmark69.5%, not better than always-strong70.5% or rules69.5%. Realistic-dev logprobs show confidence useful for classification/code/grounded but small-model confidence near random for knowledge/math; medium confidence better there. Real-dev global cascade improved to68.5% on frozen benchmark (from66.5% synthetic calibration) but still below strong/rules; per-category cascade also68.5%. Therefore switched quality-first default to always_strong, rules remains cheaper option, learned routers/cascades optional. Added evaluator 429 retry/resume. See reports/real_dev/README.md.

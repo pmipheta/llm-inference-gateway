@@ -1,0 +1,134 @@
+{
+  "table": {
+    "classification:small": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.8874666666666666,
+        "mean_correct": -0.09850122138283526,
+        "mean_wrong": -0.2750576181840928
+      },
+      "min_logprob": {
+        "auroc": 0.7914666666666667,
+        "mean_correct": -0.3113949006795883,
+        "mean_wrong": -0.6154748736818632
+      }
+    },
+    "code:small": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.8046132971506106,
+        "mean_correct": -0.07445291040559471,
+        "mean_wrong": -0.14754889920835534
+      },
+      "min_logprob": {
+        "auroc": 0.6309362279511533,
+        "mean_correct": -0.8215646084510919,
+        "mean_wrong": -1.07544164337329
+      }
+    },
+    "grounded_qa:small": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.8538125303545411,
+        "mean_correct": -0.11899143050297464,
+        "mean_wrong": -0.29945317455828296
+      },
+      "min_logprob": {
+        "auroc": 0.7445361826129189,
+        "mean_correct": -0.47509703810103765,
+        "mean_wrong": -0.8168717376117048
+      }
+    },
+    "knowledge:small": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.49558638083228246,
+        "mean_correct": -0.46498147324825156,
+        "mean_wrong": -0.4776277704164222
+      },
+      "min_logprob": {
+        "auroc": 0.5931063472047079,
+        "mean_correct": -0.6834070084568782,
+        "mean_wrong": -0.7867490297458211
+      }
+    },
+    "math:small": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.5163572060123784,
+        "mean_correct": -0.29407119916208846,
+        "mean_wrong": -0.2935549389916232
+      },
+      "min_logprob": {
+        "auroc": 0.5446507515473032,
+        "mean_correct": -1.256517809170943,
+        "mean_wrong": -1.321345046333883
+      }
+    },
+    "classification:medium": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.7351190476190477,
+        "mean_correct": -0.010146874790886638,
+        "mean_wrong": -0.057926669675115505
+      },
+      "min_logprob": {
+        "auroc": 0.7299107142857143,
+        "mean_correct": -0.02545848802685398,
+        "mean_wrong": -0.172496957635758
+      }
+    },
+    "code:medium": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.8070833333333334,
+        "mean_correct": -0.02134096084168801,
+        "mean_wrong": -0.0639178981269355
+      },
+      "min_logprob": {
+        "auroc": 0.755,
+        "mean_correct": -0.363276736116192,
+        "mean_wrong": -0.7084841845557094
+      }
+    },
+    "grounded_qa:medium": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.7375919117647058,
+        "mean_correct": -0.014410475895979857,
+        "mean_wrong": -0.08813668336655617
+      },
+      "min_logprob": {
+        "auroc": 0.7205882352941176,
+        "mean_correct": -0.05932102621843072,
+        "mean_wrong": -0.22373414307834594
+      }
+    },
+    "knowledge:medium": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.7856474988312295,
+        "mean_correct": -0.013761772525165961,
+        "mean_wrong": -0.04956892753501158
+      },
+      "min_logprob": {
+        "auroc": 0.7865825151940159,
+        "mean_correct": -0.013761772525165961,
+        "mean_wrong": -0.05099244411262625
+      }
+    },
+    "math:medium": {
+      "n": 100,
+      "mean_logprob": {
+        "auroc": 0.6990400903444381,
+        "mean_correct": -0.27045386031248947,
+        "mean_wrong": -0.433534532225924
+      },
+      "min_logprob": {
+        "auroc": 0.6420101637492942,
+        "mean_correct": -0.5135619977075333,
+        "mean_wrong": -0.7366014442878304
+      }
+    }
+  }
+}

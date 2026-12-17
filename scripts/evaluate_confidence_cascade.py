@@ -52,10 +52,10 @@ def main() -> int:
     parser.add_argument("--summary", default="reports/cascade/summaries/cascade_real.json")
     args = parser.parse_args()
     thresholds = json.loads((ROOT / args.thresholds).read_text(encoding="utf-8"))
-    selected = thresholds["selected"]
-    metric = thresholds["metric"]
-    t_small = float(selected["t_small"])
-    t_medium = float(selected["t_medium"])
+    per_category = thresholds.get("by_category")
+    selected = thresholds.get("selected")
+    if not per_category and selected is None:
+        raise SystemExit("thresholds file needs selected or by_category")
     items = load(ROOT / args.dataset)
     strong = {r["id"]: r for r in load(ROOT / args.strong_results)}
     client = httpx.Client(timeout=600.0)
@@ -64,6 +64,10 @@ def main() -> int:
     output.write_text("", encoding="utf-8")
     records = []
     for index, item in enumerate(items, start=1):
+        config = per_category[item["category"]] if per_category else selected
+        metric = config.get("metric") or thresholds.get("metric", "mean_logprob")
+        t_small = float(config["t_small"])
+        t_medium = float(config["t_medium"])
         tiers_called = []
         chosen = None
         for tier in ["small", "medium"]:
@@ -109,7 +113,7 @@ def main() -> int:
         subset = [r for r in records if r["category"] == category]
         per_category[category] = {"n": len(subset), "correct": sum(1 for r in subset if r["correct"]), "accuracy": sum(1 for r in subset if r["correct"]) / len(subset)}
     summary = {
-        "dataset": args.dataset, "thresholds": selected, "metric": metric, "n": len(records), "correct": correct,
+        "dataset": args.dataset, "thresholds": selected or {"per_category": True}, "per_category_thresholds": bool(per_category), "n": len(records), "correct": correct,
         "accuracy": correct / len(records), "per_category": per_category,
         "avg_latency_ms": statistics.mean(latencies), "p95_latency_ms": latencies[min(len(latencies)-1, math.ceil(.95*len(latencies))-1)],
         "tier_counts": {t: sum(1 for r in records if r["chosen_tier"] == t) for t in ["small", "medium", "strong"]},

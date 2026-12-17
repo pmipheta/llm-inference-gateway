@@ -12,7 +12,7 @@ server:
   log_level: info
   api_keys: []
 gateway:
-  default_policy: learned_v2
+  default_policy: always_strong
   default_max_tokens: 256
   max_tokens_limit: 1024
   max_retries: 1
@@ -58,7 +58,7 @@ tiers:
     primary: {backend: vulkan-strong, model: qwen-strong}
     fallback: null
 routing:
-  default_policy: learned_v2
+  default_policy: always_strong
   policies:
     rules:
       type: rules
@@ -107,6 +107,9 @@ routing:
     learned_v3_quality:
       type: learned_v2
       artifact: router_learned_v3_quality.joblib
+    learned_v4:
+      type: learned_v2
+      artifact: router_learned_v4.joblib
 # Shadow-price assumption on measured backend wall time, for relative cost comparison only.
 pricing:
   currency: USD

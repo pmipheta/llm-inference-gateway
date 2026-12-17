@@ -9,7 +9,7 @@ I expanded dev-only router training data from 250 to **1,250 questions** (250 pe
 - learned_v3_quality max-OOF: **81% accuracy**, 290.6 ms avg latency — no better than v2.
 - always strong: 81%, 492.1 ms; rules: 74%, 114.4 ms.
 
-**Conclusion:** more data did not improve best held-out accuracy. Keep **learned_v2** as default for quality. The new latency-selected **learned_v3** is available via route:learned_v3 as a faster compromise that uses all three tiers. The quality-selected learned_v3_quality is available for inspection but not default because v2 is better/equal.
+**Conclusion at that time:** more data did not improve synthetic held-out accuracy, so learned_v2 remained default then. Later realistic-benchmark evaluation showed all learned routers failed to beat always-strong, and the quality-first default was switched to always_strong. learned_v3 remains an optional efficient policy; learned_v3_quality is optional.
 
 ## Data construction
 

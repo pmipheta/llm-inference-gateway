@@ -1,0 +1,49 @@
+{
+  "name": "real_dev_500",
+  "created_at": "2026-12-17",
+  "seed": 20261219,
+  "count": 500,
+  "split": "dev",
+  "categories": {
+    "classification": 100,
+    "code": 100,
+    "grounded_qa": 100,
+    "knowledge": 100,
+    "math": 100
+  },
+  "sources": {
+    "math": {
+      "dataset": "GSM8K train",
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/train.jsonl",
+      "sampled": 100
+    },
+    "grounded_qa": {
+      "dataset": "SQuAD v2 train answerable",
+      "license": "CC BY-SA 4.0",
+      "url": "https://raw.githubusercontent.com/rajpurkar/SQuAD-explorer/master/dataset/train-v2.0.json",
+      "sampled": 100
+    },
+    "knowledge": {
+      "dataset": "MMLU validation",
+      "license": "MIT",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=cais%2Fmmlu&config=all&split=validation",
+      "sampled": 100
+    },
+    "classification": {
+      "dataset": "Banking77 train, 10 intents",
+      "license": "CC BY 4.0",
+      "url": "https://huggingface.co/datasets/PolyAI/banking77/resolve/main/data/train-00000-of-00001.parquet",
+      "sampled": 100
+    },
+    "code": {
+      "dataset": "MBPP sanitized",
+      "license": "CC BY 4.0",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/master/mbpp/sanitized-mbpp.json",
+      "sampled": 100
+    }
+  },
+  "sha256": "054ba298869e1a491182d47380fdb3e3e4b424c782cfe25fcc7256db8514d74a",
+  "frozen_benchmark_sha256": "888a342bbf26f904d552bff0afd98b321407d66ab7d9d50b2441939082a07c1f",
+  "note": "Realistic dev data for router/cascade training and calibration. Frozen benchmark is separate and untouched."
+}

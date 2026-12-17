@@ -16,6 +16,10 @@ The confidence cascade looked good on synthetic dev (81.6% vs strong80.8%) but d
 
 ## Defaults
 
-No default policy changed. learned_v2 remains routing.default_policy for now. The new benchmark is a warning; more realistic validation is needed before changing defaults. CI added at .github/workflows/ci.yml. Tests now include uppercase label grading and HumanEval execution grader.
+After the realistic-dev follow-up (below), the quality-first default was switched to **always_strong**. learned_v2 remains available but is no longer default. CI added at .github/workflows/ci.yml. Tests include uppercase label grading and HumanEval execution grader.
+
+## Realistic dev follow-up
+
+Built real_dev_500 from separate public splits (GSM8K train, SQuAD v2 train, MMLU validation, Banking77 train, MBPP sanitized). Collected 1500 real outcomes zero errors: small36.2%, medium60.8%, strong69.0%. Trained learned_v4 on realistic dev only: OOF69.4%, frozen benchmark69.5% (not better than strong70.5 or rules69.5). Collected 1000 logprob records; mean/min AUROC shows confidence informative for classification/code/grounded QA, but small confidence near random for knowledge/math. Real-dev calibrated global cascade: dev69.2%, frozen benchmark68.5%; per-category cascade dev70.4%, frozen68.5%. Both improved over synthetic-calibrated cascade66.5% but still below strong/rules. Quality-first default switched to always_strong; rules remains cheaper; no learned router or cascade is default. See reports/real_dev/README.md.
 
 Full report: reports/real_bench/README.md.

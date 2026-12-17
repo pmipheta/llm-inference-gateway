@@ -103,7 +103,7 @@ def test_option_b_vulkan_config_is_valid_and_has_three_backends_and_tiers():
         "vulkan-strong": "http://127.0.0.1:8003/v1",
     }
     policies = config.routing.policies
-    assert config.routing.default_policy == "learned_v2"
+    assert config.routing.default_policy == "always_strong"
     assert policies["always_medium"].tier == "medium"
     assert policies["learned_v2"].type == "learned_v2"
     assert Path(policies["learned_v2"].artifact).name == "router_learned_v2.joblib"

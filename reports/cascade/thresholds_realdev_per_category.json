@@ -1,0 +1,66 @@
+{
+  "dev_n": 500,
+  "objective": "quality per category",
+  "by_category": {
+    "classification": {
+      "t_small": -3.113035871962591e-07,
+      "t_medium": -3.159282308047295e-05,
+      "dev_accuracy": 0.92,
+      "dev_avg_backend_latency_ms": 168.16641,
+      "tier_counts": {
+        "small": 0,
+        "medium": 32,
+        "strong": 68
+      },
+      "metric": "mean_logprob"
+    },
+    "code": {
+      "t_small": -0.0004575728389662951,
+      "t_medium": -0.005092024057472691,
+      "dev_accuracy": 0.67,
+      "dev_avg_backend_latency_ms": 1895.46578,
+      "tier_counts": {
+        "small": 2,
+        "medium": 16,
+        "strong": 82
+      },
+      "metric": "mean_logprob"
+    },
+    "grounded_qa": {
+      "t_small": -0.01799615995332715,
+      "t_medium": -0.04674131477805332,
+      "dev_accuracy": 0.77,
+      "dev_avg_backend_latency_ms": 107.32271,
+      "tier_counts": {
+        "small": 72,
+        "medium": 12,
+        "strong": 16
+      },
+      "metric": "mean_logprob"
+    },
+    "knowledge": {
+      "t_small": 1e-06,
+      "t_medium": -1.4305124977909145e-06,
+      "dev_accuracy": 0.78,
+      "dev_avg_backend_latency_ms": 139.57631,
+      "tier_counts": {
+        "small": 0,
+        "medium": 56,
+        "strong": 44
+      },
+      "metric": "mean_logprob"
+    },
+    "math": {
+      "t_small": -3.416735887387768e-05,
+      "t_medium": -0.1409396069959712,
+      "dev_accuracy": 0.38,
+      "dev_avg_backend_latency_ms": 199.93952,
+      "tier_counts": {
+        "small": 0,
+        "medium": 28,
+        "strong": 72
+      },
+      "metric": "mean_logprob"
+    }
+  }
+}

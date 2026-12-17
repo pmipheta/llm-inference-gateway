@@ -41,7 +41,7 @@ Full results, CIs and limitations: reports/router_v2/README.md.
 
 ## How to use
 
-configs/vulkan.yaml has routing.default_policy: learned_v2. Therefore model="auto" (and scripts/chat.py default) uses learned v2. Other options:
+At the time of this report configs/vulkan.yaml had routing.default_policy: learned_v2. After realistic public-benchmark evaluation the quality-first default was switched to always_strong; learned_v2 remains an optional policy. Other options:
 
 - model="route:rules" — cheap keyword rules; uses medium and is much faster on average but 7 points lower held-out accuracy.
 - model="small" | "medium" | "strong" — force a tier.

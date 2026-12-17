@@ -1,0 +1,55 @@
+{
+  "dataset": "eval/datasets/real_bench_200.jsonl",
+  "thresholds": {
+    "t_small": -0.019822391122579573,
+    "t_medium": -1.8477464607258298e-06,
+    "accuracy": 0.692,
+    "avg_backend_latency_ms": 616.5640539999999,
+    "tier_counts": {
+      "small": 20,
+      "medium": 66,
+      "strong": 414
+    }
+  },
+  "per_category_thresholds": true,
+  "n": 200,
+  "correct": 137,
+  "accuracy": 0.685,
+  "per_category": {
+    "classification": {
+      "n": 40,
+      "correct": 39,
+      "accuracy": 0.975
+    },
+    "code": {
+      "n": 40,
+      "correct": 32,
+      "accuracy": 0.8
+    },
+    "grounded_qa": {
+      "n": 40,
+      "correct": 31,
+      "accuracy": 0.775
+    },
+    "knowledge": {
+      "n": 40,
+      "correct": 21,
+      "accuracy": 0.525
+    },
+    "math": {
+      "n": 40,
+      "correct": 14,
+      "accuracy": 0.35
+    }
+  },
+  "avg_latency_ms": 853.3395,
+  "p95_latency_ms": 3993.8,
+  "tier_counts": {
+    "small": 12,
+    "medium": 17,
+    "strong": 171
+  },
+  "avg_prompt_tokens": 159.48,
+  "avg_completion_tokens": 23.8,
+  "generated_at_utc": "2026-12-17T16:10:54.537297+00:00"
+}
