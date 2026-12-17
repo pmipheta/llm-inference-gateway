@@ -1,0 +1,11 @@
+.venv
+.models
+.uv-cache
+.ruff_cache
+.pytest_cache
+.git
+__pycache__
+*.pyc
+artifacts/logs
+artifacts/_unit_tmp
+reports

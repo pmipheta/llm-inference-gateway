@@ -1,0 +1,13 @@
+# Local inference engine for an AMD GPU with ROCm PyTorch on Windows.
+# Models are public Qwen2.5 Instruct checkpoints (Apache-2.0). Both fit in 16 GB VRAM in bf16.
+server:
+  host: 127.0.0.1
+  port: 8001
+  log_level: info
+device: cuda            # PyTorch exposes the ROCm GPU through the cuda-compatible API
+dtype: bfloat16
+default_max_new_tokens: 256
+max_new_tokens_limit: 512
+models:
+  qwen-small: Qwen/Qwen2.5-0.5B-Instruct
+  qwen-strong: Qwen/Qwen2.5-3B-Instruct

@@ -1,0 +1,95 @@
+{
+  "n_items": 100,
+  "correct": 66,
+  "accuracy": 0.66,
+  "accuracy_ci95": [
+    0.57,
+    0.75
+  ],
+  "errors": 0,
+  "error_rate": 0.0,
+  "per_category": {
+    "classification": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "code": {
+      "n": 20,
+      "correct": 3,
+      "accuracy": 0.15
+    },
+    "extraction": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "grounded_qa": {
+      "n": 20,
+      "correct": 14,
+      "accuracy": 0.7
+    },
+    "math": {
+      "n": 20,
+      "correct": 9,
+      "accuracy": 0.45
+    }
+  },
+  "per_difficulty": {
+    "easy": {
+      "n": 42,
+      "correct": 35,
+      "accuracy": 0.8333333333333334
+    },
+    "hard": {
+      "n": 58,
+      "correct": 31,
+      "accuracy": 0.5344827586206896
+    }
+  },
+  "latency_ms": {
+    "mean": 2674.85583,
+    "median": 1135.5149999999999,
+    "p95": 8409.88755,
+    "min": 728.866,
+    "max": 14792.366
+  },
+  "backend_latency_ms": {
+    "mean": 2672.90473,
+    "median": 1133.7649999999999,
+    "p95": 8408.0853
+  },
+  "tokens": {
+    "prompt_tokens": 8532,
+    "completion_tokens": 1119,
+    "total_tokens": 9651,
+    "avg_prompt_tokens": 85.32,
+    "avg_completion_tokens": 11.19
+  },
+  "estimated_cost": {
+    "total_usd": 0.0148494828,
+    "per_1k_requests_usd": 0.148494828,
+    "basis_counts": {
+      "compute_time": 100
+    }
+  },
+  "measured_gpu_seconds_per_request": 2.6729047300000004,
+  "measured_gpu_seconds_per_1k_requests": 2672.90473,
+  "served_models": {
+    "qwen-strong": 100
+  },
+  "route_tiers": {
+    "strong": 100
+  },
+  "cache_statuses": {
+    "bypass": 100
+  },
+  "label": "test_strong",
+  "requested_model": "strong",
+  "dataset": "eval/datasets/test.jsonl",
+  "dataset_sha256": "2181d802b800e421d63a078a7ba70368ce8c150b41e53696e5dbe75790ce4979",
+  "gateway_url": "http://127.0.0.1:8000",
+  "started_at": "2026-12-16T21:36:42+00:00",
+  "completed_at": "2026-12-16T21:41:10+00:00",
+  "wall_seconds_including_retries": 267.847
+}

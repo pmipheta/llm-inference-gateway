@@ -1,0 +1,68 @@
+# Baseline evaluation/demo gateway for AMD ROCm + Windows before the learned router is trained.
+# It intentionally omits the learned policy so it can start from a clean checkout.
+server:
+  host: 127.0.0.1
+  port: 8000
+  log_level: info
+  api_keys: []
+gateway:
+  default_policy: rules
+  default_max_tokens: 256
+  max_tokens_limit: 512
+  max_retries: 1
+  retry_backoff_s: 0.2
+  queue_timeout_s: 600.0
+  log_requests: true
+cache:
+  enabled: true
+  ttl_s: 600.0
+  max_entries: 512
+  cache_temperatures: [0.0]
+rate_limit:
+  enabled: true
+  requests_per_minute: 600
+  burst: 120
+backends:
+  rocm:
+    type: openai_http
+    max_inflight: 16
+    openai:
+      base_url: http://127.0.0.1:8001/v1
+      timeout_s: 180.0
+tiers:
+  small:
+    primary: {backend: rocm, model: qwen-small}
+    fallback: null
+  strong:
+    primary: {backend: rocm, model: qwen-strong}
+    fallback: null
+routing:
+  default_policy: rules
+  policies:
+    rules:
+      type: rules
+      default_tier: strong
+      rules:
+        - name: structured-extraction
+          tier: small
+          description: Structured JSON extraction was 100% accurate on both tiers in dev and over 5x faster in backend wall time on small, so it is a safe, transparent cost saver.
+          patterns:
+            - "Return only the JSON object"
+        - name: closed-set-classification
+          tier: strong
+          description: The small model was unreliable on closed-set support-ticket classification in dev (35% vs 100%), so classification goes to strong.
+          patterns:
+            - "Classify the customer message into exactly one label"
+    always_small:
+      type: constant
+      tier: small
+    always_strong:
+      type: constant
+      tier: strong
+pricing:
+  currency: USD
+  models:
+    qwen-small:
+      compute_per_second_usd: 0.0000555556
+    qwen-strong:
+      compute_per_second_usd: 0.0000555556

@@ -1,0 +1,121 @@
+# Final Explanation — LLM Inference Gateway
+
+## What I built for you
+
+A complete, portfolio-ready repository called **LLM Inference Gateway** in your workspace. It is not just a chat demo: it is the serving layer around two open-source language models, plus the tools to measure whether sending some requests to a smaller model is actually worth it.
+
+The core idea is a smart receptionist. Your application sends every request to the gateway. The gateway decides whether a cached answer already exists, whether a request looks easy enough for the smaller Qwen2.5-0.5B-Instruct model, whether it needs the stronger Qwen2.5-3B-Instruct model, and what to do if a backend is slow, overloaded, or failing. Both models are real and run locally; no external AI API is needed.
+
+## What is working
+
+- **OpenAI-compatible API:** /v1/chat/completions plus /health, /v1/models, /metrics, /admin/stats, and auto-generated /docs.
+- **Two tiers and routing:** explicit small/strong, always-small, always-strong, transparent keyword rules, and a learned logistic-regression router exported as pure JSON.
+- **Serving protections:** exact tenant-scoped cache with TTL and LRU eviction, per-client token-bucket rate limits with Retry-After, bounded concurrency/queue timeout, retries with backoff, optional timeout fallback, safe mid-stream error handling, SSE streaming with final usage and gateway metadata.
+- **Observability:** Prometheus counters/histograms for requests, latency, first-token latency, tokens, cost estimates, cache, rate limits and fallback; JSON request logs that omit prompt text.
+- **Local engine:** FastAPI + Hugging Face Transformers runtime with real tokenizer usage, chat templates, greedy/sampling generation, stop strings, streaming via TextIteratorStreamer, per-model serialization lock, VRAM/health reporting. Device is configurable: ROCm GPU via device cuda or CPU fallback.
+- **Evaluation:** frozen deterministic 200-prompt dataset (100 dev + 100 held-out test) across five verifiable categories, deterministic graders, bootstrap confidence intervals, raw JSONL records, resumable harness CLI.
+- **Load testing:** closed-loop async client with per-concurrency latency percentiles, throughput, tokens/s and raw samples; a real CPU-fallback small-tier run is included.
+- **Reproducibility:** 73 passing pytest tests, ruff clean, Docker demo files, model-download script, dataset manifest with SHA-256, dev-only router training artifact and dev report, measured metadata and report generator producing Markdown, self-contained HTML and SVG charts.
+
+## Important hardware honesty: GPU versus this final run
+
+You asked whether it uses your GPU. The project is designed and verified for your **AMD Radeon RX 9060 XT 16 GB** on Windows with ROCm PyTorch.
+
+Live GPU evidence from this session:
+
+- torch.cuda.is_available() reported True for the Radeon; 15.92 GiB VRAM, bfloat16 supported.
+- Both Qwen2.5 models loaded concurrently on the GPU in bfloat16 in 33.0 s; about 8.8 GiB VRAM stayed free.
+- Real generation was correct (for example 17 + 25 → 42 on both tiers), a token stream produced 1 2 3 4 5 with final usage/stop metadata through SSE, and real routed requests worked through the gateway.
+- A first real dev run of always-small completed 100 prompts on the GPU with zero errors in 51.1 s (early stricter grader gave 34%; preserved as pilot evidence only).
+
+During a later long-running engine process, Windows placed the Radeon in driver problem state 21 (will be removed). New PyTorch processes could no longer see the GPU, and restarting the device required administrator rights or a reboot, which could not be done unattended. To finish with real model outputs, I ran the complete final evaluation using the **same gateway and same engine code on CPU fallback with the same two Qwen models**. Therefore every number in the final report is real-model CPU-fallback data, clearly marked. It is **not** a Radeon GPU performance benchmark. The GPU configs are ready to rerun after a reboot.
+
+## What the final measurements say
+
+The real held-out results (100 prompts, deterministic grading, temperature 0, cache bypassed):
+
+| Policy | Test accuracy (95% CI) | Correct | Avg backend wall time | Illustrative cost proxy / 1K | Requests sent to small / strong |
+| --- | --- | --- | --- | --- | --- |
+| Always small (0.5B) | 47.0% [37–56%] | 47/100 | 1,191.2 ms | $0.0662 | 100 / 0 |
+| Always strong (3B) | 66.0% [57–75%] | 66/100 | 2,672.9 ms | $0.1485 | 0 / 100 |
+| Rule router (default) | 64.0% [55–73%] | 64/100 | 1,372.7 ms | $0.0763 | 20 / 80 |
+| Learned logistic router | 61.0% [52–71%] | 61/100 | 1,365.7 ms | $0.0759 | 28 / 72 |
+
+Key reading:
+
+- The default rule router retains **97.0% of always-strong accuracy** and reduces measured backend wall time per request by **48.6%** in this CPU-fallback single-stream setting. Since the dollar proxy is linear in wall time, its percentage change is identical; it is not a GPU cost result.
+- The gap between strong 3B and small 0.5B is modest on this hard suite because both struggle on code tracing and multi-step math. Strong helps a lot on classification (100% vs 35%), which is why routing classification to strong was a safe rule. Extraction was perfect on both in dev, so sending that to small saved time. On test, extraction small was 90% vs strong 100%, which explains the 2-point drop from 66% to 64%.
+- The learned router is a cautionary tale: it looked good out-of-fold on dev (69%), but got 61% on test and was slightly worse than simple rules. With only 100 dev examples, it overfit and sent some classification prompts to the weaker model. Reporting this negative result is better engineering than hiding it.
+- Dev results: small 50%, strong 70%, rules 70%, learned actual integration 67%. Test numbers are the ones used for final claims.
+
+## Load-test result
+
+A short closed-loop run on the CPU-fallback small tier (8 general prompts, max_tokens 48, 10 s per level, cache bypassed) gave:
+
+| Concurrency | Successful requests | Throughput | p50 latency | p95 latency | Output tok/s |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 6/6 | 0.55 req/s | 1,997 ms | 2,182 ms | 23.3 |
+| 2 | 7/7 | 0.54 req/s | 3,633 ms | 4,310 ms | 22.7 |
+| 4 | 9/9 | 0.55 req/s | 6,258 ms | 7,921 ms | 23.6 |
+
+Throughput stays flat while latency grows because the simple Transformers engine serializes generation with a per-model lock; it is not doing continuous batching. The gateway's semaphore limits how many requests can queue but cannot make the engine faster. For production throughput on AMD, use an optimized serving engine such as vLLM on Linux/ROCm (or llama.cpp batching) behind the same HTTP adapter. These are CPU-fallback numbers, not GPU capacity numbers. Sample counts are small, so p95 values are coarse.
+
+## Cost model in plain language
+
+Your GPU is owned locally, so there is no real per-token bill. The configs use a transparent hypothetical rate of $0.20 per compute-hour applied to measured backend time. That turns backend seconds into a comparable dollar-like number and makes the trade-off visible. In the CPU-fallback report it is only an illustrative wall-time proxy, not a CPU price or GPU measurement. The assumption-free quantity is measured backend latency; token pricing is supported for hosted APIs.
+
+## Why this stack instead of vLLM here
+
+vLLM is excellent for production GPU serving but is Linux-first and was not a native Windows option on this machine, where ROCm PyTorch already worked. A small native Transformers engine let me verify real AMD GPU inference and keep one gateway interface that can switch to vLLM or llama.cpp later by changing a YAML URL. The trade-off is documented: no continuous batching, paged attention, or graph optimization, so do not use this engine's CPU load numbers to judge the Radeon's potential.
+
+## How to run it after rebooting
+
+From the project folder in PowerShell, with your working ROCm PyTorch environment:
+
+    .\.venv\Scripts\Activate.ps1
+    $env:HF_HOME = (Join-Path (Get-Location) ".models\hf")
+    python -m llm_gateway.engine --config configs/amd.engine.yaml
+
+Wait for http://127.0.0.1:8001/health to report ready=true. In a second terminal:
+
+    .\.venv\Scripts\Activate.ps1
+    python -m llm_gateway --config configs/amd.rocm.yaml
+    Invoke-RestMethod http://127.0.0.1:8000/health
+
+Then open http://127.0.0.1:8000/docs or send requests to http://127.0.0.1:8000/v1/chat/completions with model "auto". For a fresh GPU benchmark, follow README sections 5–6 using a new output directory such as reports/amd_rocm_gpu; the report generator will label it GPU only when metadata.execution_mode is real_local_rocm. Details are in docs/AMD_VERIFICATION.md.
+
+## Where to look
+
+- **README.md** — quick start, AMD GPU setup, API cheat sheet, evaluation/load/report commands, test instructions, limitations.
+- **reports/cpu_fallback/report.html** — polished self-contained report with inline charts; open this first to see results.
+- **reports/cpu_fallback/REPORT.md** — same report in Markdown with tables and auto-generated resume bullets; also visible to Scratchpad.
+- **docs/RESUME_NOTES.md** — copy-ready honest resume bullets, skills keywords, interview talking points, and what not to claim.
+- **docs/ARCHITECTURE.md** — components, request lifecycle, failure semantics, streaming details, engine internals, extension points.
+- **docs/EVALUATION.md** — dataset, deterministic graders, router training math/selection, cost and load assumptions.
+- **docs/AMD_VERIFICATION.md** — exactly what ran on the real GPU, what failed, and how to rerun.
+- **reports/cpu_fallback/results/** — raw per-prompt outputs and grading decisions for every dev/test policy.
+- **artifacts/router_dev_report.json** and **configs/router_learned.json** — learned-router training report and deployable artifact.
+- **artifacts/amd_gpu_verification/dev_small_initial_summary.json** — preserved initial GPU pilot summary.
+- **tests/** — 73 tests covering the gateway and evaluation tooling.
+
+## Final status
+
+The software project is complete, tested, and documented. The only unfinished item is a sustained GPU performance benchmark, blocked by the Radeon driver error state; the report and resume notes do not pretend otherwise. After a reboot, the GPU configs and rerun instructions are ready so you can replace the CPU-fallback timing numbers with real Radeon numbers before sending applications.
+
+
+## UPDATE AFTER REPAIR — both GPU paths work
+
+The story above was accurate when written, but the GPU fault has since been fully repaired. Native ROCm failed because AMD COMGR could not create its compiler temp directory; moving TEMP/TMP/TMPDIR/ROCM_COMGR_TEMP_DIR to a writable project folder and upgrading the project venv to ROCm 10.2 / PyTorch 2.15 fixed it. Both Qwen models now load in bf16 on the Radeon RX 9060 XT and serve real requests through the gateway (JSON, classification, math, cache hit, SSE streaming all passed).
+
+Two working GPU choices are now available:
+
+- Native ROCm engine: powershell -ExecutionPolicy Bypass -File scripts\start_rocm_product.ps1
+- Faster Vulkan llama.cpp engine: powershell -ExecutionPolicy Bypass -File scripts\start_vulkan_product.ps1
+
+Real GPU 8-second closed-loop measurements (zero errors; max_tokens 64):
+- Native ROCm small bf16: 0.84 / 0.82 / 0.79 req/s at concurrency 1 / 2 / 4; p95 1.45 s / 2.86 s / 5.45 s.
+- Native ROCm strong bf16: 0.49 / 0.58 / 0.53 req/s; p95 2.23 s / 4.42 s / 7.87 s.
+- Vulkan small Q4_K_M: 6.67 / 10.90 / 11.24 req/s; p95 177 ms / 210 ms / 406 ms.
+- Vulkan strong Q4_K_M: 2.24 / 4.03 / 4.25 req/s; p95 555 ms / 601 ms / 1049 ms.
+
+The old CPU-fallback report remains historical and clearly labelled; it is not a GPU benchmark and no longer describes the current capability. See docs/ROCM_GPU_FIX.md and reports/rocm_gpu_fixed/README.md and reports/vulkan_gpu/README.md.

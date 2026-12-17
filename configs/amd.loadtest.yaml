@@ -1,0 +1,48 @@
+# High-burst, real local backend for load tests. The rate limiter is set high so that the
+# test measures the inference engine and gateway rather than the 600 RPM demo quota.
+server:
+  host: 127.0.0.1
+  port: 8000
+  log_level: warning
+  api_keys: []
+gateway:
+  default_policy: always_small
+  default_max_tokens: 96
+  max_tokens_limit: 512
+  max_retries: 0
+  retry_backoff_s: 0.0
+  queue_timeout_s: 600.0
+  log_requests: false
+cache:
+  enabled: false
+  ttl_s: 600.0
+  max_entries: 512
+  cache_temperatures: [0.0]
+rate_limit:
+  enabled: true
+  requests_per_minute: 60000
+  burst: 1000
+backends:
+  rocm:
+    type: openai_http
+    max_inflight: 64
+    openai:
+      base_url: http://127.0.0.1:8001/v1
+      timeout_s: 180.0
+tiers:
+  small:
+    primary: {backend: rocm, model: qwen-small}
+  strong:
+    primary: {backend: rocm, model: qwen-strong}
+routing:
+  default_policy: always_small
+  policies:
+    always_small: {type: constant, tier: small}
+    always_strong: {type: constant, tier: strong}
+pricing:
+  currency: USD
+  models:
+    qwen-small:
+      compute_per_second_usd: 0.0000555556
+    qwen-strong:
+      compute_per_second_usd: 0.0000555556

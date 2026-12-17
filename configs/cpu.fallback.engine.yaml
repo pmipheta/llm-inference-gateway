@@ -1,0 +1,13 @@
+# CPU fallback engine. Useful for functional verification when no GPU backend is available.
+# This is NOT the AMD GPU benchmark path; CPU latency and throughput are not GPU results.
+server:
+  host: 127.0.0.1
+  port: 8001
+  log_level: warning
+device: cpu
+dtype: bfloat16
+default_max_new_tokens: 256
+max_new_tokens_limit: 512
+models:
+  qwen-small: Qwen/Qwen2.5-0.5B-Instruct
+  qwen-strong: Qwen/Qwen2.5-3B-Instruct

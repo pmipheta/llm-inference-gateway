@@ -1,0 +1,73 @@
+{
+  "generated_at_utc": "2026-12-16T21:48:29+00:00",
+  "execution_mode": "cpu_fallback",
+  "simulated": false,
+  "default_policy": "rules",
+  "hardware": {
+    "gpu_name": "AMD Radeon RX 9060 XT",
+    "gpu_memory_total_gib": 15.922,
+    "torch_version": "2.13.0+rocm10.0.0",
+    "hip_version": "7.15.26333",
+    "eval_device": "cpu",
+    "note": "AMD GPU verified live for model loading, generation, streaming and an initial 100-prompt dev run; full policy evaluation used CPU fallback after the display device entered Windows problem state 21. CPU timings are not GPU performance."
+  },
+  "models": {
+    "qwen-small": {
+      "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "dtype": "bfloat16",
+      "device": "cpu",
+      "load_seconds": 3.036
+    },
+    "qwen-strong": {
+      "repo_id": "Qwen/Qwen2.5-3B-Instruct",
+      "dtype": "bfloat16",
+      "device": "cpu",
+      "load_seconds": 17.753
+    }
+  },
+  "engine": {
+    "service": "llm-gateway-rocm-engine",
+    "device": "cpu",
+    "dtype": "bfloat16",
+    "load_seconds": 52.823,
+    "mode": "Hugging Face Transformers + FastAPI; one serialization lock per model; no continuous batching"
+  },
+  "gateway": {
+    "status": "ok",
+    "service": "llm-inference-gateway",
+    "version": "0.1.0",
+    "default_policy": "rules",
+    "tiers": [
+      "small",
+      "strong"
+    ],
+    "backends": {
+      "rocm": {
+        "type": "openai_http",
+        "simulated": false,
+        "max_inflight": 16
+      }
+    }
+  },
+  "eval_dataset": {
+    "version": "1.0",
+    "total_items": 200,
+    "splits": {
+      "dev": {
+        "count": 100,
+        "sha256": "1c401fd34a1f2a20b5782c913c6a585c4e1a47655c32f0baa05a0553df6c388f"
+      },
+      "test": {
+        "count": 100,
+        "sha256": "2181d802b800e421d63a078a7ba70368ce8c150b41e53696e5dbe75790ce4979"
+      }
+    }
+  },
+  "cost_assumption": {
+    "usd_per_compute_hour": 0.2,
+    "usd_per_compute_second": 0.0000555556,
+    "note": "Shadow price on backend wall time for relative comparison; in the CPU fallback run this is an illustrative wall-time proxy, not a bill or GPU timing."
+  },
+  "gpu_verification_artifacts": "artifacts/amd_gpu_verification and docs/AMD_VERIFICATION.md",
+  "later_update": "The ROCm failure was later diagnosed as AMD COMGR being unable to create its compiler temp directory, then fixed with a writable TEMP/TMP/TMPDIR plus updated ROCm 10.2 / PyTorch 2.15 project wheels. Native ROCm and Vulkan both run real models on the Radeon GPU now; see docs/ROCM_GPU_FIX.md, reports/rocm_gpu_fixed/README.md and reports/vulkan_gpu/README.md. The CPU-fallback numbers in this report remain historical real-model quality/timing data from the period when ROCm was unavailable; they are not GPU timings."
+}

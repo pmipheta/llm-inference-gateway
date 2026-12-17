@@ -1,0 +1,32 @@
+{
+  "dataset_version": "1.0",
+  "description": "Self-contained verifiable gateway evaluation suite.",
+  "splits": {
+    "dev": {
+      "file": "dev.jsonl",
+      "count": 100,
+      "categories": {
+        "extraction": 20,
+        "classification": 20,
+        "grounded_qa": 20,
+        "math": 20,
+        "code": 20
+      },
+      "sha256": "1c401fd34a1f2a20b5782c913c6a585c4e1a47655c32f0baa05a0553df6c388f"
+    },
+    "test": {
+      "file": "test.jsonl",
+      "count": 100,
+      "categories": {
+        "extraction": 20,
+        "classification": 20,
+        "grounded_qa": 20,
+        "math": 20,
+        "code": 20
+      },
+      "sha256": "2181d802b800e421d63a078a7ba70368ce8c150b41e53696e5dbe75790ce4979"
+    }
+  },
+  "total_items": 200,
+  "unique_prompts": 200
+}

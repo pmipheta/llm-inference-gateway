@@ -1,0 +1,97 @@
+{
+  "n_items": 100,
+  "correct": 70,
+  "accuracy": 0.7,
+  "accuracy_ci95": [
+    0.61,
+    0.79
+  ],
+  "errors": 0,
+  "error_rate": 0.0,
+  "per_category": {
+    "classification": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "code": {
+      "n": 20,
+      "correct": 6,
+      "accuracy": 0.3
+    },
+    "extraction": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "grounded_qa": {
+      "n": 20,
+      "correct": 14,
+      "accuracy": 0.7
+    },
+    "math": {
+      "n": 20,
+      "correct": 10,
+      "accuracy": 0.5
+    }
+  },
+  "per_difficulty": {
+    "easy": {
+      "n": 54,
+      "correct": 49,
+      "accuracy": 0.9074074074074074
+    },
+    "hard": {
+      "n": 46,
+      "correct": 21,
+      "accuracy": 0.45652173913043476
+    }
+  },
+  "latency_ms": {
+    "mean": 1493.80472,
+    "median": 1142.0,
+    "p95": 3377.380899999999,
+    "min": 695.723,
+    "max": 5572.212
+  },
+  "backend_latency_ms": {
+    "mean": 1491.6045199999999,
+    "median": 1139.882,
+    "p95": 3374.6083499999995
+  },
+  "tokens": {
+    "prompt_tokens": 8449,
+    "completion_tokens": 1164,
+    "total_tokens": 9613,
+    "avg_prompt_tokens": 84.49,
+    "avg_completion_tokens": 11.64
+  },
+  "estimated_cost": {
+    "total_usd": 0.008286698,
+    "per_1k_requests_usd": 0.08286698,
+    "basis_counts": {
+      "compute_time": 100
+    }
+  },
+  "measured_gpu_seconds_per_request": 1.4916045199999999,
+  "measured_gpu_seconds_per_1k_requests": 1491.6045199999999,
+  "served_models": {
+    "qwen-small": 20,
+    "qwen-strong": 80
+  },
+  "route_tiers": {
+    "small": 20,
+    "strong": 80
+  },
+  "cache_statuses": {
+    "bypass": 100
+  },
+  "label": "dev_rules",
+  "requested_model": "route:rules",
+  "dataset": "eval/datasets/dev.jsonl",
+  "dataset_sha256": "1c401fd34a1f2a20b5782c913c6a585c4e1a47655c32f0baa05a0553df6c388f",
+  "gateway_url": "http://127.0.0.1:8000",
+  "started_at": "2026-12-16T21:31:09+00:00",
+  "completed_at": "2026-12-16T21:31:43+00:00",
+  "wall_seconds_including_retries": 33.534
+}

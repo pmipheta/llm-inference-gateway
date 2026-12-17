@@ -1,0 +1,12 @@
+services:
+  gateway:
+    build: .
+    command: ["python", "-m", "llm_gateway", "--config", "configs/demo.mock.yaml"]
+    ports:
+      - "8000:8000"
+    environment:
+      GATEWAY_CONFIG: configs/demo.mock.yaml
+    restart: unless-stopped
+# This Compose service is the gateway in simulated-backend demo mode. For real inference,
+# run a ROCm/Linux vLLM container or a native Windows engine separately and mount a config
+# whose openai.base_url points at that server (see README).

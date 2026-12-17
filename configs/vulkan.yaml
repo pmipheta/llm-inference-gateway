@@ -1,0 +1,82 @@
+# GPU configuration using llama.cpp's Vulkan backend on the AMD Radeon RX 9060 XT.
+# Works on Windows when the ROCm/HIP runtime is unavailable. Start two llama-server processes:
+#   qwen-small  on http://127.0.0.1:8001/v1  (scripts/start_vulkan_engines.ps1)
+#   qwen-strong on http://127.0.0.1:8002/v1
+# Then start this gateway with: python -m llm_gateway --config configs/vulkan.yaml
+server:
+  host: 127.0.0.1
+  port: 8000
+  log_level: info
+  api_keys: []
+gateway:
+  default_policy: rules
+  default_max_tokens: 256
+  max_tokens_limit: 1024
+  max_retries: 1
+  retry_backoff_s: 0.2
+  queue_timeout_s: 300.0
+  log_requests: true
+cache:
+  enabled: true
+  ttl_s: 600.0
+  max_entries: 512
+  cache_temperatures: [0.0]
+rate_limit:
+  enabled: true
+  requests_per_minute: 600
+  burst: 120
+backends:
+  vulkan-small:
+    type: openai_http
+    max_inflight: 8
+    openai:
+      base_url: http://127.0.0.1:8001/v1
+      timeout_s: 180.0
+  vulkan-strong:
+    type: openai_http
+    max_inflight: 8
+    openai:
+      base_url: http://127.0.0.1:8002/v1
+      timeout_s: 180.0
+tiers:
+  small:
+    primary: {backend: vulkan-small, model: qwen-small}
+    fallback: null
+  strong:
+    primary: {backend: vulkan-strong, model: qwen-strong}
+    fallback: null
+routing:
+  default_policy: rules
+  policies:
+    rules:
+      type: rules
+      default_tier: strong
+      rules:
+        - name: structured-extraction
+          tier: small
+          description: Structured JSON extraction is routed to the faster small model; rules were selected on dev data.
+          patterns:
+            - "Return only the JSON object"
+        - name: closed-set-classification
+          tier: strong
+          description: Closed-set classification routes to the stronger model.
+          patterns:
+            - "Classify the customer message into exactly one label"
+    learned:
+      type: learned
+      artifact: router_learned.json
+    always_small:
+      type: constant
+      tier: small
+    always_strong:
+      type: constant
+      tier: strong
+# Same shadow-price assumption as the ROCm config, applied to measured backend wall time.
+# For real hosted-API pricing use input_per_million / output_per_million instead.
+pricing:
+  currency: USD
+  models:
+    qwen-small:
+      compute_per_second_usd: 0.0000555556
+    qwen-strong:
+      compute_per_second_usd: 0.0000555556

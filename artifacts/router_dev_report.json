@@ -1,0 +1,156 @@
+{
+  "target": "small_correct",
+  "dataset": "eval/datasets/dev.jsonl",
+  "n_examples": 100,
+  "baselines": {
+    "always_small_accuracy": 0.5,
+    "always_strong_accuracy": 0.7,
+    "always_small_avg_backend_ms": 921.8154999999999,
+    "always_strong_avg_backend_ms": 2878.9598300000002,
+    "both_correct": 46,
+    "small_only_correct": 4,
+    "strong_only_correct": 24,
+    "both_wrong": 26
+  },
+  "selected": {
+    "C": 0.25,
+    "threshold": 0.65,
+    "oof_accuracy": 0.69,
+    "oof_correct": 69,
+    "oof_avg_cost_proxy_ms": 1243.38105,
+    "oof_n_small": 25,
+    "oof_n_strong": 75,
+    "accuracy_retention_vs_strong": 0.9857142857142857,
+    "cost_proxy_reduction_vs_strong": 0.5681144845984183
+  },
+  "per_category_oof": {
+    "classification": {
+      "n": 20,
+      "small_accuracy": 0.35,
+      "strong_accuracy": 1.0,
+      "learned_oof_accuracy": 0.9,
+      "learned_oof_n_small": 3
+    },
+    "code": {
+      "n": 20,
+      "small_accuracy": 0.15,
+      "strong_accuracy": 0.3,
+      "learned_oof_accuracy": 0.3,
+      "learned_oof_n_small": 0
+    },
+    "extraction": {
+      "n": 20,
+      "small_accuracy": 1.0,
+      "strong_accuracy": 1.0,
+      "learned_oof_accuracy": 1.0,
+      "learned_oof_n_small": 18
+    },
+    "grounded_qa": {
+      "n": 20,
+      "small_accuracy": 0.55,
+      "strong_accuracy": 0.7,
+      "learned_oof_accuracy": 0.75,
+      "learned_oof_n_small": 4
+    },
+    "math": {
+      "n": 20,
+      "small_accuracy": 0.45,
+      "strong_accuracy": 0.5,
+      "learned_oof_accuracy": 0.5,
+      "learned_oof_n_small": 0
+    }
+  },
+  "coefficients_full_fit": {
+    "log_chars": 0.11097623873223073,
+    "words_per_100": 0.07129017448052814,
+    "sentences_per_10": 0.1308124166186031,
+    "numbers_per_10": 0.3733351722708214,
+    "question_marks": -0.3919671707715962,
+    "backtick_flag": -0.4480772182252127,
+    "json_format_cues": 0.006546201594669358,
+    "code_cues": 0.07303846789294485,
+    "math_cues": 0.030672325366267367,
+    "logic_cues": -0.16249322777198744,
+    "negation_cues": -0.564295276802084,
+    "multi_step_cues": -0.20848991103017206,
+    "explanation_cues": 0.20875325991245514
+  },
+  "candidate_models": [
+    {
+      "C": 0.02,
+      "threshold": 0.62,
+      "oof_accuracy": 0.69,
+      "oof_correct": 69,
+      "oof_avg_cost_proxy_ms": 1780.15787,
+      "oof_n_small": 9,
+      "oof_n_strong": 91
+    },
+    {
+      "C": 0.05,
+      "threshold": 0.625,
+      "oof_accuracy": 0.69,
+      "oof_correct": 69,
+      "oof_avg_cost_proxy_ms": 1269.18727,
+      "oof_n_small": 23,
+      "oof_n_strong": 77
+    },
+    {
+      "C": 0.1,
+      "threshold": 0.64,
+      "oof_accuracy": 0.69,
+      "oof_correct": 69,
+      "oof_avg_cost_proxy_ms": 1269.18727,
+      "oof_n_small": 23,
+      "oof_n_strong": 77
+    },
+    {
+      "C": 0.25,
+      "threshold": 0.65,
+      "oof_accuracy": 0.69,
+      "oof_correct": 69,
+      "oof_avg_cost_proxy_ms": 1243.38105,
+      "oof_n_small": 25,
+      "oof_n_strong": 75
+    },
+    {
+      "C": 0.5,
+      "threshold": 0.675,
+      "oof_accuracy": 0.7,
+      "oof_correct": 70,
+      "oof_avg_cost_proxy_ms": 1250.35025,
+      "oof_n_small": 24,
+      "oof_n_strong": 76
+    },
+    {
+      "C": 1.0,
+      "threshold": 0.63,
+      "oof_accuracy": 0.69,
+      "oof_correct": 69,
+      "oof_avg_cost_proxy_ms": 1290.9285499999999,
+      "oof_n_small": 30,
+      "oof_n_strong": 70
+    },
+    {
+      "C": 2.0,
+      "threshold": 0.625,
+      "oof_accuracy": 0.69,
+      "oof_correct": 69,
+      "oof_avg_cost_proxy_ms": 1282.85358,
+      "oof_n_small": 31,
+      "oof_n_strong": 69
+    },
+    {
+      "C": 5.0,
+      "threshold": 0.64,
+      "oof_accuracy": 0.69,
+      "oof_correct": 69,
+      "oof_avg_cost_proxy_ms": 1416.3054300000001,
+      "oof_n_small": 30,
+      "oof_n_strong": 70
+    }
+  ],
+  "selection_objective": "On out-of-fold dev predictions, minimize mean measured backend latency as a compute-cost proxy, subject to accuracy >= always-strong accuracy - 0.010.",
+  "quality_tolerance_absolute": 0.01,
+  "seed": 42,
+  "note": "Metrics here are out-of-fold dev estimates used for model selection, not held-out test results."
+}

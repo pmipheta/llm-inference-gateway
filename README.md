@@ -1,0 +1,324 @@
+# LLM Inference Gateway
+
+A production-minded, portfolio-ready **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
+
+Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths now work:** the native ROCm/PyTorch engine (Qwen2.5 bf16) and a faster llama.cpp Vulkan engine (Q4_K_M GGUF). See [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md) for the ROCm root cause and fix, [reports/rocm_gpu_fixed/README.md](reports/rocm_gpu_fixed/README.md) and [reports/vulkan_gpu/README.md](reports/vulkan_gpu/README.md) for real GPU measurements, and [reports/cpu_fallback/REPORT.md](reports/cpu_fallback/REPORT.md) for the historical held-out model-quality evaluation that ran while ROCm was broken.
+
+## CURRENT WORKING GPU SETUP — quick start
+
+Both stacks are stopped at session end unless started with these commands. Use **one** stack at a time.
+
+### A. Native ROCm / PyTorch on the Radeon (the original path — fixed)
+
+Root cause was not a dead GPU: AMD COMGR could not create its compiler temp directory, so HIP crashed while building transfer kernels. Fixed with a writable project temp directory plus upgraded project-local ROCm 10.2 / PyTorch 2.15 wheels. Details: [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md). Verified real GPU results: [reports/rocm_gpu_fixed/README.md](reports/rocm_gpu_fixed/README.md).
+
+```powershell
+cd C:\Users\computer\Documents\deepseek-harness\default-workspace\llm-inference-gateway
+powershell -ExecutionPolicy Bypass -File scripts\start_rocm_product.ps1
+```
+
+Wait for READY, then open http://127.0.0.1:8000/docs. Stop with scripts\stop_rocm_product.ps1. The launcher sets TEMP/TMP/TMPDIR/ROCM_COMGR_TEMP_DIR to artifacts\rocm_tmp automatically and starts both bf16 models on the GPU plus the gateway.
+
+### B. Vulkan llama.cpp (faster quantized alternative on the same GPU)
+
+```powershell
+cd C:\Users\computer\Documents\deepseek-harness\default-workspace\llm-inference-gateway
+powershell -ExecutionPolicy Bypass -File scripts\start_vulkan_product.ps1
+```
+
+Wait for READY, then open http://127.0.0.1:8000/docs. Stop with scripts\stop_vulkan_product.ps1 before starting ROCm. Verified real GPU results: [reports/vulkan_gpu/README.md](reports/vulkan_gpu/README.md). Artifacts (binaries, GGUF models, logs) are local and ignored by git.
+
+### Easiest way to ask a question (no API knowledge needed)
+
+With either GPU stack running:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\chat.py
+```
+
+Type a question, press Enter, read the streamed answer. Type exit to quit. One-shot example:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\chat.py "Explain caching in two sentences."
+.\.venv\Scripts\python.exe scripts\chat.py --model strong "What is 17 + 25?"
+```
+
+Or open http://127.0.0.1:8000/docs in a browser and use POST /v1/chat/completions interactively.
+
+Measured summary (real Radeon GPU, 8-second closed-loop levels, max_tokens 64, zero errors):
+
+| Backend + model | Concurrency 1 | Concurrency 2 | Concurrency 4 | p95 at c4 |
+| --- | --- | --- | --- | --- |
+| Vulkan llama.cpp small Q4_K_M | 6.67 req/s | 10.90 req/s | 11.24 req/s | 406 ms |
+| Vulkan llama.cpp strong Q4_K_M | 2.24 req/s | 4.03 req/s | 4.25 req/s | 1049 ms |
+| Native ROCm Transformers small bf16 | 0.84 req/s | 0.82 req/s | 0.79 req/s | 5446 ms |
+| Native ROCm Transformers strong bf16 | 0.49 req/s | 0.58 req/s | 0.53 req/s | 7869 ms |
+
+Vulkan is faster because llama.cpp uses optimized quantized inference and two parallel slots; the native ROCm engine is the simple eager reference engine with one lock per model. Both genuinely run on the Radeon GPU. Accuracy of Q4_K_M GGUF vs bf16 is not assumed equal; the held-out quality report covers the bf16 models.
+
+---
+
+## 1. What is in this repository?
+
+| Area | What it does |
+|---|---|
+| OpenAI-compatible gateway | FastAPI service exposing /health, /v1/models, /v1/chat/completions, /metrics, /admin/stats |
+| Two model tiers | small → Qwen2.5-0.5B-Instruct; strong → Qwen2.5-3B-Instruct, both bf16 |
+| Routing policies | constant small/strong, ordered keyword rules, learned standardized logistic regression |
+| Caching | exact-match, tenant-scoped, LRU + TTL, deterministic temperatures only, bypass header for evaluation |
+| Rate limiting | per-client token bucket with burst, HTTP 429 + Retry-After |
+| Backpressure | per-backend async semaphore, bounded queue timeout, backend retries with exponential backoff |
+| Fallback | optional per-tier fallback target; never after a stream already emitted tokens |
+| Streaming | SSE with final usage, gateway metadata, TTFT metric, cache replay, mid-stream error event |
+| Metrics | counters/histograms for requests, latency, TTFT, tokens, estimated cost, cache, rate limits |
+| Backend adapters | generic OpenAI-compatible HTTP (vLLM, llama.cpp server, LM Studio, Ollama /v1, hosted APIs) + clearly labelled mock |
+| Local engine | Optional FastAPI + Hugging Face Transformers server with per-model lock, TextIteratorStreamer, health/VRAM info |
+| Evaluation | 200 deterministic self-contained prompts (100 dev / 100 held-out), no LLM judge, bootstrap confidence intervals |
+| Learned router | scikit-learn logistic regression trained only on dev outcomes, exported to pure-Python JSON artifact |
+| Load testing | closed-loop asyncio client, per-concurrency latency percentiles, throughput, output tok/s, estimated cost |
+| Reports | Markdown + polished self-contained HTML with inline SVG charts, built only from measured artifacts |
+
+## 2. Quick start: simulated demo (no GPU or models needed)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev,report]"
+python -m llm_gateway --config configs/demo.mock.yaml
+```
+
+In a second terminal:
+
+```powershell
+$body = @{
+  model = "auto"
+  messages = @(@{ role = "user"; content = "Calculate how many apples remain: 5 minus 2." })
+} | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri http://127.0.0.1:8000/v1/chat/completions -Method Post -Body $body -ContentType application/json
+```
+
+The demo uses **mock backends**. Every mock response starts with a simulated marker and /health reports simulated=true. Numbers from mock runs are never presented as model quality.
+
+Docker (simulated mode):
+
+```powershell
+docker compose up --build
+# or without Compose
+docker build -t llm-gateway-demo .
+docker run --rm -p 8000:8000 llm-gateway-demo
+```
+
+## 3. Real AMD ROCm setup on Windows (the intended hardware path)
+
+Verified on this machine with Python 3.13, PyTorch 2.13.0+rocm10.0.0 (HIP 7.15), and a Radeon RX 9060 XT 16 GB. Both models load together in bfloat16 (about 7 GB of weights) with room for KV cache.
+
+### Prerequisites
+
+- Windows with a working ROCm-enabled PyTorch where python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))" prints True and AMD Radeon RX 9060 XT.
+- Python 3.11+; the ROCm PyTorch wheel must match your Python version and GPU (follow AMD's ROCm-on-Windows instructions for the Radeon RX 9060 XT / gfx1200). CPU-only PyTorch works with the CPU fallback config but does not reproduce GPU performance.
+- About 10 GB free disk for the two Hugging Face snapshots (cached under .models/hf in this workspace).
+
+```powershell
+# from the project root
+python -m venv .venv --system-site-packages   # reuse an existing ROCm PyTorch install
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev,report]"                 # torch/transformers already available with system-site-packages
+$env:HF_HOME = (Join-Path (Get-Location) ".models\hf")
+$env:HF_HUB_DISABLE_SYMLINKS = "1"            # needed on Windows without Developer Mode
+python scripts/download_models.py              # downloads Qwen/Qwen2.5-0.5B-Instruct and Qwen/Qwen2.5-3B-Instruct
+```
+
+Terms: both Qwen2.5 checkpoints are Apache-2.0; review their model cards before redistribution. This repository does not bundle weights.
+
+### Start the engine, then the gateway
+
+Terminal A (local inference engine on port 8001):
+
+```powershell
+$env:HF_HOME = (Join-Path (Get-Location) ".models\hf")
+$env:HF_HUB_OFFLINE = "1"          # use the already-downloaded snapshots; avoids slow online metadata checks
+$env:TRANSFORMERS_OFFLINE = "1"
+python -m llm_gateway.engine --config configs/amd.engine.yaml
+```
+
+Wait until the log prints Engine ready and http://127.0.0.1:8001/health reports ready=true. Cold loading both models takes roughly 30–55 s; the terminal stays silent while it is serving, which is normal. Cold loading both models took about 33 s in the real GPU verification.
+
+Terminal B (gateway on port 8000):
+
+```powershell
+# Before router_learned.json exists, use the baseline config (no learned policy):
+python -m llm_gateway --config configs/amd.baseline.yaml
+# After training the router, the full config works:
+python -m llm_gateway --config configs/amd.rocm.yaml
+```
+
+Quick real request:
+
+```powershell
+$body = @{ model = "auto"; messages = @(@{ role = "user"; content = "Extract order_id and refund_amount as JSON from: order ORD-777, refund 12.50 dollars. Return only JSON." }) } | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri http://127.0.0.1:8000/v1/chat/completions -Method Post -Body $body -ContentType application/json
+```
+
+Example streaming call with Python:
+
+```python
+import json, httpx
+with httpx.stream("POST", "http://127.0.0.1:8000/v1/chat/completions", timeout=180, json={
+    "model": "auto",
+    "messages": [{"role": "user", "content": "Count from 1 to 5 separated by spaces."}],
+    "stream": True, "max_tokens": 32,
+}) as response:
+    for line in response.iter_lines():
+        if line.startswith("data: ") and line != "data: [DONE]":
+            chunk = json.loads(line[6:])
+            if chunk.get("choices"):
+                print(chunk["choices"][0]["delta"].get("content", ""), end="", flush=True)
+```
+
+### CPU fallback engine
+
+When a ROCm GPU is unavailable (or for functional checks on a laptop), use the same engine and gateway with a CPU engine config:
+
+```powershell
+python -m llm_gateway.engine --config configs/cpu.fallback.engine.yaml   # terminal A
+python -m llm_gateway --config configs/amd.baseline.yaml                 # terminal B; backend URL is identical
+```
+
+CPU timings are not GPU results. The full model-quality evaluation in this repository was run this way after the Radeon driver fault and is clearly labelled in the report.
+
+### Using another OpenAI-compatible engine
+
+The gateway does not depend on the bundled engine. Copy configs/amd.rocm.yaml and change the backend block:
+
+```yaml
+backends:
+  rocm:
+    type: openai_http
+    max_inflight: 16
+    openai:
+      base_url: http://127.0.0.1:8001/v1   # vLLM/Linux ROCm, llama.cpp server, LM Studio, Ollama /v1, hosted URL
+      api_key_env: HOSTED_LLM_API_KEY       # optional; name of an environment variable, never the key itself
+      timeout_s: 180.0
+```
+
+Set models and pricing to match what that server serves. For hosted APIs, configure pricing.models.[model].input_per_million and output_per_million in the pricing section to get token-based cost estimates.
+
+## 4. API cheat sheet
+
+```http
+POST /v1/chat/completions
+Content-Type: application/json
+X-Gateway-No-Cache: true        # optional; bypass cache for evaluation/debug
+Authorization: Bearer <key>     # required only when server.api_keys is non-empty
+```
+
+Body fields supported: model, messages (system/user/assistant text), temperature, top_p, max_tokens, stream, stop, seed, n=1. model can be:
+
+| model value | Meaning |
+|---|---|
+| auto / gateway | use routing.default_policy |
+| small / strong | explicit tier; bypasses routing |
+| route:rules, route:learned, route:always_small, route:always_strong | named routing policy for experiments or A/B tests |
+
+Response is OpenAI-compatible with an extra gateway object: policy, tier, route_reason, actual_model, cache status, fallback_used, attempts, token usage, estimated cost and basis, latency and backend latency. Streaming responses end with a final chunk containing usage and gateway metadata.
+
+Useful headers on responses: x-request-id, x-gateway-policy, x-gateway-tier, x-gateway-model, x-gateway-cache, x-gateway-fallback.
+
+Endpoints: GET /health, GET /v1/models, POST /v1/chat/completions, GET /metrics (Prometheus text), GET /admin/stats, GET /docs (Swagger UI).
+
+Example: cache bypass and explicit policy:
+
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8000/v1/chat/completions -Method Post -Headers @{ "X-Gateway-No-Cache" = "true" } -ContentType application/json -Body (@{ model = "route:rules"; messages = @(@{ role = "user"; content = "Extract the label." }) } | ConvertTo-Json -Depth 5)
+```
+
+## 5. Evaluation workflow
+
+Dataset: [eval/datasets](eval/datasets) — dev.jsonl, test.jsonl, manifest.json. Regenerate deterministically with python scripts/build_eval_dataset.py; the files are committed so reported runs are reproducible.
+
+1. Start engine and gateway (baseline config first).
+2. Run dev baselines. Always disable cache in the harness (it sends X-Gateway-No-Cache automatically).
+3. Train the learned router from dev results only.
+4. Inspect configs/amd.rocm.yaml: switch policy rules to your dev-chosen rules before using the default auto. Then start the full gateway config.
+5. Run held-out test policies once. Use --resume for long runs; completed prompt IDs are skipped and partial trailing lines are ignored.
+6. Run load tests, collect metadata, generate report.
+
+```powershell
+$env:PYTHONUTF8 = "1"
+# Dev baselines (only these are read by router training)
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/dev.jsonl --model small  --label dev_small  --output reports/amd_rocm/results/dev_small.jsonl  --summary reports/amd_rocm/summaries/dev_small.json  --timeout-s 240
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/dev.jsonl --model strong --label dev_strong --output reports/amd_rocm/results/dev_strong.jsonl --summary reports/amd_rocm/summaries/dev_strong.json --timeout-s 240
+# Train and export pure-Python router artifact (never reads test.jsonl)
+python -m llm_gateway.router_train --dev-small-results reports/amd_rocm/results/dev_small.jsonl --dev-strong-results reports/amd_rocm/results/dev_strong.jsonl --dataset eval/datasets/dev.jsonl --output configs/router_learned.json --report artifacts/router_dev_report.json
+# Dev integration checks for routed policies (optional, actual requests through gateway)
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/dev.jsonl --model route:rules   --label dev_rules   --output reports/amd_rocm/results/dev_rules.jsonl   --summary reports/amd_rocm/summaries/dev_rules.json
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/dev.jsonl --model route:learned --label dev_learned --output reports/amd_rocm/results/dev_learned.jsonl --summary reports/amd_rocm/summaries/dev_learned.json
+# Restart gateway with configs/amd.rocm.yaml, then held-out test policies
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/test.jsonl --model small  --label test_small  --output reports/amd_rocm/results/test_small.jsonl  --summary reports/amd_rocm/summaries/test_small.json
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/test.jsonl --model strong --label test_strong --output reports/amd_rocm/results/test_strong.jsonl --summary reports/amd_rocm/summaries/test_strong.json
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/test.jsonl --model route:rules   --label test_rules   --output reports/amd_rocm/results/test_rules.jsonl   --summary reports/amd_rocm/summaries/test_rules.json
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/test.jsonl --model route:learned --label test_learned --output reports/amd_rocm/results/test_learned.jsonl --summary reports/amd_rocm/summaries/test_learned.json
+# Set default_policy to the dev-selected winner in configs/amd.rocm.yaml, then verify auto once
+python -m llm_gateway.evaluation.harness --dataset eval/datasets/test.jsonl --model auto --label test_auto --output reports/amd_rocm/results/test_auto.jsonl --summary reports/amd_rocm/summaries/test_auto.json --limit 5
+```
+
+Note: dev_rules / dev_learned rows are optional integration runs; the training script reads only dev_small and dev_strong JSONL. For final reported measurements see the run directory and report; the commands above use reports/amd_rocm as a convenient template. Do not mix CPU timings and GPU timings in one report directory.
+
+### Load test and report
+
+```powershell
+# Use configs/amd.loadtest.yaml for real hardware benchmarks (high rate-limit burst, log_requests off)
+python -m llm_gateway.loadtest --gateway-url http://127.0.0.1:8000 --model small  --label small  --workload eval/loadtest_prompts.jsonl --concurrency 1,2,4,8 --duration 15 --max-tokens 96 --output reports/amd_rocm/load/load_small.json
+python -m llm_gateway.loadtest --gateway-url http://127.0.0.1:8000 --model strong --label strong --workload eval/loadtest_prompts.jsonl --concurrency 1,2,4,8 --duration 15 --max-tokens 96 --output reports/amd_rocm/load/load_strong.json
+python scripts/collect_run_metadata.py --run-dir reports/amd_rocm --config configs/amd.rocm.yaml
+python -m llm_gateway.evaluation.report --run-dir reports/amd_rocm --config configs/amd.rocm.yaml
+```
+
+For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) and pass it consistently to harness --output/--summary, loadtest --output, collect_run_metadata.py and report. The committed measured runs live under reports/cpu_fallback.
+
+## 6. Routing policies
+
+- constant: always_small, always_strong.
+- rules: first matching regex in configs/amd.rocm.yaml wins; regexes are matched against the last user message only. Default tier applies otherwise. The shipped rules were selected using dev results and kept deliberately simple and transparent.
+- learned: standardized logistic regression on 13 handcrafted prompt features (length, question marks, code/math/logic/negation/multi-step/explanation cues, etc.). It predicts whether small will answer correctly; route to small if probability ≥ tuned threshold. The artifact configs/router_learned.json contains weights, means, scales, and threshold so runtime needs only the standard library. Training code uses dev only, 5-fold stratified out-of-fold probabilities to pick C and threshold; selection minimizes mean measured backend latency (compute-cost proxy) subject to dev accuracy within a tolerance of always-strong. See [docs/EVALUATION.md](docs/EVALUATION.md).
+
+## 7. Testing
+
+```powershell
+python -m pytest -q                 # 73 deterministic unit/contract tests, no GPU or network required
+python -m ruff check src tests
+```
+
+Tests cover cache TTL/LRU/tenant isolation, token bucket refill, routing rules/learned artifact math, HTTP adapter non-streaming/streaming/timeout/error mapping, service retries/fallback/mid-stream failure/semaphore backpressure, API validation/auth/rate-limit/SSE contracts, grading, dataset integrity and ground-truth sanity, router training, load summary math, and report rendering.
+
+## 8. Project layout
+
+```text
+src/llm_gateway/
+  app.py, service.py          FastAPI transport + gateway orchestration
+  backends/                   openai_http.py, mock.py, factory.py, base.py
+  routing/                    features.py, policies.py
+  cache.py, rate_limit.py     in-memory exact cache, token bucket
+  pricing.py, metrics.py      cost estimator, Prometheus/JSON metrics
+  engine/                     local Transformers server + runtime
+  evaluation/                 dataset.py, graders.py, metrics.py, harness.py, report.py
+  router_train.py             dev-only learned router trainer/exporter
+  loadtest/runner.py          closed-loop load test client
+configs/                      mock demo, AMD engine/gateway/baseline/loadtest, CPU fallback engine
+eval/datasets/                frozen dev.jsonl / test.jsonl / manifest.json (committed)
+eval/loadtest_prompts.jsonl   fixed 8-prompt general-assistant workload
+scripts/                      build_eval_dataset.py, download_models.py, collect_run_metadata.py
+docs/                         ARCHITECTURE.md, EVALUATION.md, AMD_VERIFICATION.md, RESUME_NOTES.md, FINAL_EXPLANATION.md
+reports/cpu_fallback/         measured real-model evaluation results, REPORT.md, report.html, charts, metadata
+artifacts/amd_gpu_verification/ preserved evidence of the live AMD GPU verification
+artifacts/router_dev_report.json  dev OOF router selection report (measured)
+tests/                        pytest suite
+```
+
+## 9. Honest limitations
+
+This is a single-process portfolio system, not a hardened multi-tenant production deployment. In-memory cache and rate limits are per process; use Redis or another shared store for replicas. The local engine is deliberately simple eager Transformers with no continuous batching and is CPU-fallback for the complete reported evaluation due to the GPU driver fault. Always-strong is a measured baseline, not an oracle. The synthetic 200-prompt verifiable suite is small and not a general leaderboard; confidence intervals are wide. See the report for full threats to validity.
+
+## 10. License
+
+MIT for the code in this repository. Qwen model weights are not included and remain under their own licenses.

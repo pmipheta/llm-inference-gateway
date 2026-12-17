@@ -1,0 +1,68 @@
+# Fully simulated demo configuration. Every backend is a mock: numbers produced with
+# this file are software-engineering demonstrations, NOT real model quality results.
+server:
+  host: 127.0.0.1
+  port: 8000
+  log_level: info
+  api_keys: []
+gateway:
+  default_policy: rules
+  default_max_tokens: 128
+  max_tokens_limit: 512
+  max_retries: 1
+  retry_backoff_s: 0.05
+  queue_timeout_s: 10.0
+  log_requests: true
+cache:
+  enabled: true
+  ttl_s: 120.0
+  max_entries: 256
+  cache_temperatures: [0.0]
+rate_limit:
+  enabled: true
+  requests_per_minute: 6000
+  burst: 1000
+backends:
+  simulated:
+    type: mock
+    max_inflight: 16
+    mock:
+      latency_ms: 40.0
+      jitter_ms: 10.0
+      token_latency_ms: 1.0
+      output_words: 24
+      failure_rate: 0.0
+      seed: 7
+tiers:
+  small:
+    primary: {backend: simulated, model: sim-small}
+  strong:
+    primary: {backend: simulated, model: sim-strong}
+routing:
+  default_policy: rules
+  policies:
+    rules:
+      type: rules
+      default_tier: small
+      rules:
+        - name: multi-step-reasoning
+          tier: strong
+          description: Simulated example rule; real rules are tuned on the dev split.
+          patterns:
+            - "\\b(calculate|how many|how much|total|remaining|probability|explain why|prove|debug|trace)\b"
+    always_small:
+      type: constant
+      tier: small
+    always_strong:
+      type: constant
+      tier: strong
+# Simulated token prices (USD per million tokens) for demonstrating cost accounting only.
+pricing:
+  currency: USD
+  models:
+    sim-small:
+      input_per_million: 0.04
+      output_per_million: 0.08
+    sim-strong:
+      input_per_million: 0.20
+      output_per_million: 0.40

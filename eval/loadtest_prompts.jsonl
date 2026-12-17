@@ -1,0 +1,8 @@
+{"id":"lt-01","prompt":"Explain why caching improves an LLM gateway. Answer in two or three sentences."}
+{"id":"lt-02","prompt":"Describe three trade-offs between using a small language model and a large one. Keep it concise."}
+{"id":"lt-03","prompt":"Imagine a customer says their order arrived damaged. Draft a short, polite reply explaining the next steps."}
+{"id":"lt-04","prompt":"List four practical checks to perform before deploying a machine learning model. Use a short numbered list."}
+{"id":"lt-05","prompt":"Rewrite this sentence to be clearer: 'The report was written by the analyst and was reviewed by the manager.'"}
+{"id":"lt-06","prompt":"What is the difference between latency and throughput? Give a brief example of each."}
+{"id":"lt-07","prompt":"Summarize the purpose of rate limiting in an API gateway in two sentences."}
+{"id":"lt-08","prompt":"Give one advantage and one disadvantage of quantizing a neural network. Answer briefly."}

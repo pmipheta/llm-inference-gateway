@@ -1,0 +1,95 @@
+{
+  "n_items": 100,
+  "correct": 50,
+  "accuracy": 0.5,
+  "accuracy_ci95": [
+    0.4,
+    0.6
+  ],
+  "errors": 0,
+  "error_rate": 0.0,
+  "per_category": {
+    "classification": {
+      "n": 20,
+      "correct": 7,
+      "accuracy": 0.35
+    },
+    "code": {
+      "n": 20,
+      "correct": 3,
+      "accuracy": 0.15
+    },
+    "extraction": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "grounded_qa": {
+      "n": 20,
+      "correct": 11,
+      "accuracy": 0.55
+    },
+    "math": {
+      "n": 20,
+      "correct": 9,
+      "accuracy": 0.45
+    }
+  },
+  "per_difficulty": {
+    "easy": {
+      "n": 54,
+      "correct": 36,
+      "accuracy": 0.6666666666666666
+    },
+    "hard": {
+      "n": 46,
+      "correct": 14,
+      "accuracy": 0.30434782608695654
+    }
+  },
+  "latency_ms": {
+    "mean": 923.73724,
+    "median": 314.6095,
+    "p95": 4723.0419,
+    "min": 147.453,
+    "max": 4781.782
+  },
+  "backend_latency_ms": {
+    "mean": 921.8155,
+    "median": 312.79499999999996,
+    "p95": 4721.44085
+  },
+  "tokens": {
+    "prompt_tokens": 8449,
+    "completion_tokens": 2186,
+    "total_tokens": 10635,
+    "avg_prompt_tokens": 84.49,
+    "avg_completion_tokens": 21.86
+  },
+  "estimated_cost": {
+    "total_usd": 0.0051212012,
+    "per_1k_requests_usd": 0.051212011999999994,
+    "basis_counts": {
+      "compute_time": 100
+    }
+  },
+  "measured_gpu_seconds_per_request": 0.9218155,
+  "measured_gpu_seconds_per_1k_requests": 921.8155,
+  "served_models": {
+    "qwen-small": 100
+  },
+  "route_tiers": {
+    "small": 100
+  },
+  "cache_statuses": {
+    "bypass": 100
+  },
+  "label": "dev_small",
+  "requested_model": "small",
+  "dataset": "eval/datasets/dev.jsonl",
+  "dataset_sha256": "1c401fd34a1f2a20b5782c913c6a585c4e1a47655c32f0baa05a0553df6c388f",
+  "gateway_url": "http://127.0.0.1:8000",
+  "started_at": "2026-12-16T21:15:13+00:00",
+  "completed_at": "2026-12-16T21:16:45+00:00",
+  "wall_seconds_including_retries": 92.711
+}
