@@ -337,7 +337,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 95 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 110 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 
