@@ -110,8 +110,15 @@ class LearnedPolicySettings(StrictModel):
     threshold: float | None = Field(default=None, gt=0.0, lt=1.0)
 
 
+class LearnedV2PolicySettings(StrictModel):
+    """Three-tier TF-IDF + handcrafted-feature multinomial router artifact."""
+
+    type: Literal["learned_v2"]
+    artifact: str
+
+
 PolicySettings = Annotated[
-    ConstantPolicySettings | RulesPolicySettings | LearnedPolicySettings,
+    ConstantPolicySettings | RulesPolicySettings | LearnedPolicySettings | LearnedV2PolicySettings,
     Field(discriminator="type"),
 ]
 
@@ -197,7 +204,7 @@ def load_gateway_config(path: str | os.PathLike[str]) -> GatewayConfig:
     config = GatewayConfig.model_validate(load_yaml(config_path))
     # Resolve relative learned-router artifacts against the config directory.
     for policy in config.routing.policies.values():
-        if isinstance(policy, LearnedPolicySettings) and not Path(policy.artifact).is_absolute():
+        if isinstance(policy, (LearnedPolicySettings, LearnedV2PolicySettings)) and not Path(policy.artifact).is_absolute():
             policy.artifact = str((config_path.parent / policy.artifact).resolve())
     return config
 

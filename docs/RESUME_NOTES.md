@@ -1,5 +1,21 @@
 # Resume Notes — LLM Inference Gateway Project
 
+## LATEST UPDATE — Vulkan slot tuning + improved learned router v2
+
+**Serving optimization (real GPU, same 8-second load test):** Small stays at 2 slots / 2048 total context. Medium moved from 2 to 4 slots with 4096 total context (1024 per slot): c4 throughput 4.287 → 5.865 req/s (+36.8%). Strong 14B Q5_K_M moved from 1 to 2 slots with 4096 total context (2048 per slot): c2 0.498 → 0.851 req/s (+70.9%), c4 0.503 → 0.830 req/s (+65.0%), c4 p95 9.046 → 5.591 s (−38%). Small stayed at its low-latency setting after a 4-slot trial produced a worse tail for negligible gain. All three servers still use ~12.1 GiB dedicated VRAM, total dedicated ~14.39 GiB of 15.92 GiB, ~1.5 GiB headroom.
+
+**Router v2:** Original binary learned router (100 dev, 13 handcrafted features, 61% vs 66% strong on old CPU fallback) is superseded. Built 150 new dev-only prompts for 250 training prompts (30/category), kept the original 100-prompt test untouched. Trained multinomial logistic regression over 13 handcrafted cues + TF-IDF word 1–2 grams (1288) + char_wb 3–5 grams (4729); target = cheapest correct tier else strong; 5-fold OOF selection of C and confidence gate. Selected full feature model C=1, gate threshold 0.85. OOF: 80.0% accuracy / 267.8 ms vs always-strong 80.8% / 491.5 ms and rules 75.6% / 134.5 ms. Handcrafted-only OOF was 64.8%, text-only 71.6%, full 72.0% before gate — better features measurably help.
+
+**Held-out test (100 untouched prompts, real tuned GPU stack):** always-small 50.0%, always-medium 63.0%, always-strong 81.0% / 492.1 ms, rules 74.0% / 114.4 ms, **learned_v2 81.0% / 275.5 ms / p95 322.8 ms**. Learned v2 matches always-strong accuracy, beats rules by +7 prompts (paired bootstrap 95% CI +2 to +12 points), and uses 44.0% less average backend latency than strong (CI 28.2–59.3% reduction). It routes 21 prompts to small (95.2% correct, 94.5 ms avg) and 79 to strong (77.2% correct, 323.6 ms avg); medium is not selected at the 0.85 gate. The router is quality-first; rules remain cheaper and faster. Confidence gating uses classifier probability, not a true sequential retry cascade.
+
+**New resume bullets:**
+
+- Optimized a three-model AMD Vulkan serving stack within 16 GB VRAM by tuning parallel slots and context budgets: 3B tier c4 throughput +36.8%, 14B Q5_K_M tier c2/c4 throughput +65–71% and c4 p95 −38%, with zero errors and ~1.5 GiB headroom.
+- Built a three-tier learned router on 250 dev-only prompts with TF-IDF word/character n-grams plus handcrafted features and confidence-gated escalation. On 100 untouched held-out prompts it reached 81.0% accuracy, matching always-strong while cutting average backend latency 44% (275.5 vs 492.1 ms) and beating keyword rules by 7 accuracy points.
+- Added 150 new dev-only examples and 5-fold out-of-fold hyperparameter/threshold selection, preserving the original test split; added joblib artifact, runtime policy, tests (77 passing), reproducible reports and confidence intervals.
+
+**Honest caveats:** synthetic template-based tasks, 100 test prompts, one split; router can exploit format cues and is not validated on open-ended chat. Learned v2 selects only small/strong at threshold 0.85 (medium is used by rules/explicit). The confidence gate is not a model self-verification cascade. See docs/ROUTER_V2.md, reports/router_v2/README.md, reports/vulkan_gpu_option_b_tuned/README.md.
+
 ## OPTION B UPDATE — three-tier GPU stack with Qwen2.5-14B Q5_K_M
 
 The working Vulkan stack now serves three real GPU tiers on the 16 GB Radeon: Fast Qwen2.5-0.5B Q4_K_M (port 8001), Medium Qwen2.5-3B Q4_K_M (port 8002), and Strong Qwen2.5-14B Q5_K_M (port 8003), all behind the same gateway. The 14B model is three checksum-verified official shards totaling 10.52 GB. All three servers fit together: ~12.06 GiB dedicated for model servers, ~14.39 GiB total dedicated including desktop apps of 15.92 GiB, roughly 1.53 GiB headroom with modest contexts (2048 total fast/medium two slots; 4096 strong one slot).

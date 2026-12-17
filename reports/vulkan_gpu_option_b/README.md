@@ -1,3 +1,5 @@
+> **Historical baseline before optimization:** These are the original Option B measurements (2 slots small, 2 slots medium, 1 slot strong). The tuned final settings and new measurements are in [../vulkan_gpu_option_b_tuned/README.md](../vulkan_gpu_option_b_tuned/README.md).
+
 # Option B — Real Three-Tier GPU Measurements
 
 Date: 2026-12-17 (Asia/Bangkok). Hardware: AMD Radeon RX 9060 XT 16 GB on Windows 11. Backend: llama.cpp Vulkan build b13385 with three concurrent llama-server processes. Gateway: configs/vulkan.yaml, real openai_http backends (no simulated backends).

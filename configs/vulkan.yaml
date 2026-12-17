@@ -1,4 +1,6 @@
-# Option B: three-tier AMD Vulkan GPU configuration on a Radeon RX 9060 XT 16 GB.
+# Optimized Option B: three-tier AMD Vulkan GPU configuration on a Radeon RX 9060 XT 16 GB.
+# Default auto policy: learned_v2 (TF-IDF + handcrafted features, confidence-gated).
+# route:rules remains available as the cheaper keyword-rule policy.
 #   small  = Qwen2.5-0.5B-Instruct Q4_K_M  (fast extraction/formatting)   port 8001
 #   medium = Qwen2.5-3B-Instruct   Q4_K_M  (classification/simple QA)     port 8002
 #   strong = Qwen2.5-14B-Instruct  Q5_K_M  (hard reasoning/math/code)     port 8003
@@ -10,7 +12,7 @@ server:
   log_level: info
   api_keys: []
 gateway:
-  default_policy: rules
+  default_policy: learned_v2
   default_max_tokens: 256
   max_tokens_limit: 1024
   max_retries: 1
@@ -56,7 +58,7 @@ tiers:
     primary: {backend: vulkan-strong, model: qwen-strong}
     fallback: null
 routing:
-  default_policy: rules
+  default_policy: learned_v2
   policies:
     rules:
       type: rules
@@ -96,6 +98,9 @@ routing:
     always_strong:
       type: constant
       tier: strong
+    learned_v2:
+      type: learned_v2
+      artifact: router_learned_v2.joblib
 # Shadow-price assumption on measured backend wall time, for relative cost comparison only.
 pricing:
   currency: USD

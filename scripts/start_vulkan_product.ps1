@@ -13,8 +13,8 @@ New-Item -ItemType Directory -Force -Path $logDir,$runDir | Out-Null
 if (-not (Test-Path $exe)) { throw 'llama.cpp Vulkan binaries are missing. Download llama-b13385-bin-win-vulkan-x64.zip and extract to .tools\llama.cpp.' }
 $servers = @(
   @{ Name='small';  Model='qwen2.5-0.5b-instruct-q4_k_m.gguf';                  Port=8001; Alias='qwen-small';  Ctx='2048'; Np='2'; Extra=@() },
-  @{ Name='medium'; Model='qwen2.5-3b-instruct-q4_k_m.gguf';                    Port=8002; Alias='qwen-medium'; Ctx='2048'; Np='2'; Extra=@() },
-  @{ Name='strong'; Model='qwen2.5-14b-instruct-q5_k_m-00001-of-00003.gguf';    Port=8003; Alias='qwen-strong'; Ctx='4096'; Np='1'; Extra=@() }
+  @{ Name='medium'; Model='qwen2.5-3b-instruct-q4_k_m.gguf';                    Port=8002; Alias='qwen-medium'; Ctx='4096'; Np='4'; Extra=@() },
+  @{ Name='strong'; Model='qwen2.5-14b-instruct-q5_k_m-00001-of-00003.gguf';    Port=8003; Alias='qwen-strong'; Ctx='4096'; Np='2'; Extra=@() }
 )
 $started = @()
 foreach ($s in $servers) {

@@ -1,0 +1,15 @@
+{
+  "purpose": "Additional dev-only router training examples; frozen test.jsonl is never modified or included.",
+  "extra_count": 150,
+  "combined_dev_count": 250,
+  "extra_sha256": "b70c0fc0d4961ca27b24ed79d06a30de9ef9519b39af8037bdf84c848c6f12e0",
+  "combined_sha256": "8fdd8e672bf93308b06297c41680e88bd69fd08640ce0c472cbfa46ac3a2f8da",
+  "categories_extra": {
+    "classification": 30,
+    "code": 30,
+    "extraction": 30,
+    "grounded_qa": 30,
+    "math": 30
+  },
+  "unique_prompts_extra": 150
+}

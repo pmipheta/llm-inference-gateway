@@ -14,6 +14,7 @@ from ..config import (
     ConstantPolicySettings,
     GatewayConfig,
     LearnedPolicySettings,
+    LearnedV2PolicySettings,
     PolicySettings,
     RuleSettings,
     RulesPolicySettings,
@@ -165,6 +166,10 @@ def build_router(policy_name: str, settings: PolicySettings) -> Router:
         return RulesRouter(policy_name, settings.rules, settings.default_tier)
     if isinstance(settings, LearnedPolicySettings):
         return LearnedRouter(policy_name, settings.artifact, threshold_override=settings.threshold)
+    if isinstance(settings, LearnedV2PolicySettings):
+        from .learned_v2 import LearnedV2Router
+
+        return LearnedV2Router(policy_name, settings.artifact)
     raise TypeError(f"Unsupported routing policy settings: {type(settings).__name__}")
 
 

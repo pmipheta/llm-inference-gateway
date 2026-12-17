@@ -1,5 +1,7 @@
 # Option B — Three-Tier GPU Setup (Fast / Medium / Strong)
 
+> **UPDATED 2026-12-17 — optimized and learned routing.** The original Option B measurements below were made before tuning. Final slot settings are small 2 slots ctx 2048, medium 4 slots ctx 4096, strong 2 slots ctx 4096 (1024/1024/2048 per slot). Tuned throughput: medium c4 5.87 req/s (+36.8%), strong c2 0.85 and c4 0.83 req/s (+65–71%), strong c4 p95 5.59 s vs 9.05 s. VRAM servers ~12.1 GiB, total dedicated ~14.39 GiB, ~1.5 GiB headroom. Default auto policy is now learned_v2 (see docs/ROUTER_V2.md and reports/router_v2/README.md). Optimized GPU report: reports/vulkan_gpu_option_b_tuned/README.md. The rest of this file is the original Option B design record.
+
 ## Chosen configuration
 
 | Tier | API alias | Model | Quantization | Official GGUF size | llama.cpp port | Context / slots |

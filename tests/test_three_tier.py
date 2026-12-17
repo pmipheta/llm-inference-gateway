@@ -103,8 +103,11 @@ def test_option_b_vulkan_config_is_valid_and_has_three_backends_and_tiers():
         "vulkan-strong": "http://127.0.0.1:8003/v1",
     }
     policies = config.routing.policies
-    assert config.routing.default_policy == "rules"
+    assert config.routing.default_policy == "learned_v2"
     assert policies["always_medium"].tier == "medium"
+    assert policies["learned_v2"].type == "learned_v2"
+    assert Path(policies["learned_v2"].artifact).name == "router_learned_v2.joblib"
+    assert Path(policies["learned_v2"].artifact).is_file()
     rules_policy = policies["rules"]
     assert rules_policy.default_tier == "strong"
     by_name = {rule.name: rule for rule in rules_policy.rules}
@@ -118,3 +121,25 @@ def test_option_b_vulkan_config_is_valid_and_has_three_backends_and_tiers():
 def test_invalid_tier_name_is_rejected():
     with pytest.raises(ValidationError):
         make_config(tiers={"tiny": {"primary": {"backend": "small_backend", "model": "fake-small"}}})
+
+
+def test_vulkan_learned_v2_artifact_loads_and_routes_three_tiers():
+    from llm_gateway.routing.learned_v2 import LearnedV2Router
+    from llm_gateway.routing.policies import build_routers
+
+    config = load_gateway_config(ROOT / "configs" / "vulkan.yaml")
+    routers = build_routers(config)
+    router = routers["learned_v2"]
+    assert isinstance(router, LearnedV2Router)
+    assert router.classes == ["medium", "small", "strong"]
+    assert 0.0 < router.escalation_threshold < 1.0
+    assert router.artifact_metadata["n_examples"] == 250
+    assert router.artifact_metadata["selected_family"] == "full"
+
+    decision = router.route("Return only the JSON object: order ORD-1, refund $5.")
+    assert decision.policy == "learned_v2"
+    assert decision.tier in {"small", "medium", "strong"}
+    assert decision.metadata["predicted_tier"] in {"small", "medium", "strong"}
+    assert decision.metadata["predicted_tier"] == max(decision.metadata["probabilities"], key=decision.metadata["probabilities"].get)
+    assert abs(sum(decision.metadata["probabilities"].values()) - 1.0) < 1e-5
+    assert decision.metadata["probabilities"][decision.metadata["predicted_tier"]] <= 1.0

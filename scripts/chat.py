@@ -103,7 +103,7 @@ def main() -> int:
             return 0 if answer(client, question, args.model, args.max_tokens) else 1
         print("Local LLM Gateway chat")
         print("Type your question and press Enter. Type exit or quit to stop.")
-        print("Model selection: auto routes easy requests to small, medium tasks to the 3B model, and hard reasoning to the 14B strong model.")
+        print("Model selection: auto uses the learned router (quality-first, confidence-gated). Use --model small|medium|strong to force a tier, or --model route:rules for the cheaper keyword rules.")
         while True:
             try:
                 prompt = input("\nYou: ").strip()

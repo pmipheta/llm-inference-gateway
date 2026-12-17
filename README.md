@@ -2,7 +2,7 @@
 
 A production-minded, portfolio-ready **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
 
-Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths work:** the native ROCm/PyTorch engine and the faster llama.cpp Vulkan engine. The current Vulkan setup is **Option B, a three-tier GPU stack**: Fast Qwen2.5-0.5B Q4_K_M, Medium Qwen2.5-3B Q4_K_M, and Strong Qwen2.5-14B Q5_K_M. See [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md), [reports/vulkan_gpu_option_b/README.md](reports/vulkan_gpu_option_b/README.md), [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md), [reports/rocm_gpu_fixed/README.md](reports/rocm_gpu_fixed/README.md), and the historical [CPU-fallback evaluation report](reports/cpu_fallback/REPORT.md).
+Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths work:** the native ROCm/PyTorch engine and the faster llama.cpp Vulkan engine. The current Vulkan setup is an **optimized Option B three-tier GPU stack**: Fast Qwen2.5-0.5B Q4_K_M, Medium Qwen2.5-3B Q4_K_M, and Strong Qwen2.5-14B Q5_K_M. Its default `auto` router is **learned_v2** — a TF-IDF + handcrafted-feature, confidence-gated three-tier router trained on 250 dev prompts. On 100 untouched held-out prompts it matched always-strong accuracy (81.0%) while using 44% less average backend latency; it beat the rules policy by 7 accuracy points. See [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md), [optimized GPU report](reports/vulkan_gpu_option_b_tuned/README.md), [router v2 report](reports/router_v2/README.md), [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md), and the historical [CPU-fallback report](reports/cpu_fallback/REPORT.md).
 
 ## CURRENT WORKING GPU SETUP — quick start
 
@@ -27,14 +27,14 @@ Wait for READY, then open http://127.0.0.1:8000/docs. Stop with scripts\stop_roc
 | medium | Qwen2.5-3B-Instruct Q4_K_M | 8002 | Classification, simple grounded QA, medium tasks |
 | strong | Qwen2.5-14B-Instruct Q5_K_M | 8003 | Hard reasoning, math, coding, complex questions |
 
-All three models and the gateway run together on the 16 GB Radeon. Measured VRAM used by the three llama-server processes was about **12.1 GiB** (9.5 GiB strong + 2.0 GiB medium + 0.5 GiB fast), with roughly **1.5 GiB headroom** on the card with desktop apps open. Contexts are deliberately modest: 2048 total on fast/medium (two slots) and 4096 on strong (one slot).
+All three models and the gateway run together on the 16 GB Radeon. Measured VRAM used by the three llama-server processes is about **12.1 GiB** (9.5 GiB strong + 2.1 GiB medium + 0.5 GiB fast), with roughly **1.5 GiB headroom** on the card with desktop apps open. Optimized slot settings: **small** = 2 slots, context 2048 total (1024/slot); **medium** = 4 slots, context 4096 total (1024/slot); **strong** = 2 slots, context 4096 total (2048/slot).
 
 ```powershell
 cd C:\Users\computer\Documents\deepseek-harness\default-workspace\llm-inference-gateway
 powershell -ExecutionPolicy Bypass -File scripts\start_vulkan_product.ps1
 ```
 
-Wait for READY, then open http://127.0.0.1:8000/docs or run scripts\chat.py. The launcher starts all three llama.cpp Vulkan servers and the gateway with configs/vulkan.yaml. Stop with scripts\stop_vulkan_product.ps1 before starting ROCm. Full details: [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md). Raw measurements: [reports/vulkan_gpu_option_b/README.md](reports/vulkan_gpu_option_b/README.md). The earlier two-tier Vulkan results are kept in [reports/vulkan_gpu/README.md](reports/vulkan_gpu/README.md). Model binaries and weights are local and gitignored.
+Wait for READY, then open http://127.0.0.1:8000/docs or run scripts\chat.py. The launcher starts all three llama.cpp Vulkan servers and the gateway with configs/vulkan.yaml. Stop with scripts\stop_vulkan_product.ps1 before starting ROCm. Full details: [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md). Optimized measurements: [reports/vulkan_gpu_option_b_tuned/README.md](reports/vulkan_gpu_option_b_tuned/README.md). Learned router: [reports/router_v2/README.md](reports/router_v2/README.md). The earlier unoptimized Option B measurements remain in [reports/vulkan_gpu_option_b/README.md](reports/vulkan_gpu_option_b/README.md) and the original two-tier results in [reports/vulkan_gpu/README.md](reports/vulkan_gpu/README.md). Model binaries and weights are local and gitignored.
 
 ### Easiest way to ask a question (no API knowledge needed)
 
@@ -52,20 +52,21 @@ Type a question, press Enter, read the streamed answer. Type exit to quit. One-s
 .\.venv\Scripts\python.exe scripts\chat.py --model strong "What is 17 + 25?"
 ```
 
-Or open http://127.0.0.1:8000/docs in a browser and use POST /v1/chat/completions interactively.
+With model `auto`, the default `learned_v2` router sends high-confidence easy prompts to small and escalates uncertain or hard prompts to strong; it is quality-first and does not currently select medium on the test suite. Use `--model route:rules` for the cheaper keyword rules (extraction→small, classification/grounded QA→medium, math/code→strong), or force small/medium/strong explicitly. Or open http://127.0.0.1:8000/docs in a browser and use POST /v1/chat/completions interactively.
 
 Measured summary (real Radeon GPU, 8-second closed-loop levels, max_tokens 64, zero errors):
 
 | Backend + model | Concurrency 1 | Concurrency 2 | Concurrency 4 | p95 at c4 |
 | --- | --- | --- | --- | --- |
-| Vulkan Option B small 0.5B Q4_K_M | 6.70 req/s | 11.00 req/s | 11.46 req/s | 399 ms |
-| Vulkan Option B medium 3B Q4_K_M | 2.27 req/s | 4.09 req/s | 4.29 req/s | 1054 ms |
-| Vulkan Option B strong 14B Q5_K_M | 0.42 req/s | 0.50 req/s | 0.50 req/s | 9046 ms |
-| Earlier two-tier Vulkan 3B Q4_K_M | 2.24 req/s | 4.03 req/s | 4.25 req/s | 1049 ms |
+| **Optimized Vulkan small 0.5B Q4_K_M** | 6.67 req/s | 11.02 req/s | 11.35 req/s | 403 ms |
+| **Optimized Vulkan medium 3B Q4_K_M** | 2.25 req/s | 4.02 req/s | **5.87 req/s** | 1075 ms |
+| **Optimized Vulkan strong 14B Q5_K_M** | 0.41 req/s | **0.85 req/s** | **0.83 req/s** | **5591 ms** |
+| Original unoptimized Option B medium 3B | 2.27 req/s | 4.09 req/s | 4.29 req/s | 1054 ms |
+| Original unoptimized Option B strong 14B | 0.42 req/s | 0.50 req/s | 0.50 req/s | 9046 ms |
 | Native ROCm Transformers small 0.5B bf16 | 0.84 req/s | 0.82 req/s | 0.79 req/s | 5446 ms |
 | Native ROCm Transformers strong 3B bf16 | 0.49 req/s | 0.58 req/s | 0.53 req/s | 7869 ms |
 
-Option B gives a real quality jump on the strong tier: the 14B Q5_K_M replaces the 3B Q4_K_M, at roughly one fifth of the 3B tier's throughput. The 14B load-test sample counts are small (4–7 requests per level), so treat p95 as descriptive. Native ROCm uses the simpler eager reference engine; Vulkan uses optimized quantized kernels. Model precision differs across paths; do not assume equal accuracy without evaluating them separately.
+Tuning parallel slots raised medium c4 throughput **36.8%** and strong 14B c2/c4 throughput **65–71%**, while strong c4 p95 latency fell **38%**; small stayed at its low-latency two-slot setting. Strong sample counts remain small (4–10 per level), so p95 is descriptive. Native ROCm uses the simpler eager reference engine; Vulkan uses optimized quantized kernels. Model precision differs across paths; do not assume equal accuracy without evaluating them separately.
 
 ---
 
@@ -75,7 +76,7 @@ Option B gives a real quality jump on the strong tier: the 14B Q5_K_M replaces t
 |---|---|
 | OpenAI-compatible gateway | FastAPI service exposing /health, /v1/models, /v1/chat/completions, /metrics, /admin/stats |
 | Configurable model tiers | Vulkan Option B: small 0.5B Q4_K_M, medium 3B Q4_K_M, strong 14B Q5_K_M. ROCm config: small 0.5B and strong 3B in bf16. The gateway supports small / medium / strong |
-| Routing policies | Constant tiers (small/medium/strong), ordered keyword rules across three tiers, and the earlier two-tier learned logistic router experiment |
+| Routing policies | **Default learned_v2**: TF-IDF word/character n-grams + handcrafted features, confidence-gated escalation; ordered three-tier keyword rules (route:rules); constant tiers; earlier two-tier learned logistic router kept for history |
 | Caching | exact-match, tenant-scoped, LRU + TTL, deterministic temperatures only, bypass header for evaluation |
 | Rate limiting | per-client token bucket with burst, HTTP 429 + Retry-After |
 | Backpressure | per-backend async semaphore, bounded queue timeout, backend retries with exponential backoff |
@@ -84,8 +85,8 @@ Option B gives a real quality jump on the strong tier: the 14B Q5_K_M replaces t
 | Metrics | counters/histograms for requests, latency, TTFT, tokens, estimated cost, cache, rate limits |
 | Backend adapters | generic OpenAI-compatible HTTP (vLLM, llama.cpp server, LM Studio, Ollama /v1, hosted APIs) + clearly labelled mock |
 | Local engine | Optional FastAPI + Hugging Face Transformers server with per-model lock, TextIteratorStreamer, health/VRAM info |
-| Evaluation | 200 deterministic self-contained prompts (100 dev / 100 held-out), no LLM judge, bootstrap confidence intervals |
-| Learned router | scikit-learn logistic regression trained only on dev outcomes, exported to pure-Python JSON artifact |
+| Evaluation | Original 200 deterministic prompts (100 dev / 100 held-out), plus 150 new dev-only training prompts for router v2; no LLM judge; bootstrap confidence intervals |
+| Learned router v2 | scikit-learn multinomial logistic regression on TF-IDF + handcrafted features, 250 dev-only examples, 5-fold OOF hyperparameter/threshold selection, joblib artifact. Held-out: 81% vs rules 74%, same as always-strong 81%, 44% less backend latency than strong |
 | Load testing | closed-loop asyncio client, per-concurrency latency percentiles, throughput, output tok/s, estimated cost |
 | Reports | Markdown + polished self-contained HTML with inline SVG charts, built only from measured artifacts |
 
@@ -296,7 +297,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 76 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 77 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 
