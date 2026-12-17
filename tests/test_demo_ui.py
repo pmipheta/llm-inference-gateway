@@ -17,6 +17,6 @@ def test_demo_page_is_served_and_root_links_to_it():
         response = client.get("/demo")
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
-        assert "Local LLM gateway" in response.text
+        assert "LLM Inference Gateway" in response.text
         assert "/v1/chat/completions" in response.text
         assert client.get("/").json()["demo"] == "/demo"
