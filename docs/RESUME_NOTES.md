@@ -1,5 +1,9 @@
 # Resume Notes — LLM Inference Gateway Project
 
+## LATEST UPDATE — realistic benchmark and confidence-cascade prototype
+
+Built a frozen 200-item realistic benchmark from public datasets: GSM8K math40, SQuAD v2 groundedQA40, MMLU knowledge40, Banking77 classification40, HumanEval code40 (execution-graded). Fixed uppercase-label grading bug and added HumanEval execution grader + tests. Results on realistic tasks: strong70.5%, rules69.5%, learned_v2 69.0%, learned_v3 55.5%, learned_v3_quality70.0%, medium61.0%, small24.5%. Router gains on synthetic templates did not generalize; always-strong leads by a small margin. Confidence cascade calibrated on dev token logprobs (mean logprob thresholds) got81.6% dev but66.5% realistic, below strong/rules. No default changed. Added GitHub Actions CI. Key honest story: external benchmark exposed overfitting and motivated realistic dev data/uncertainty calibration. Details docs/REALISTIC_BENCHMARK.md, reports/real_bench/README.md, reports/cascade.
+
 ## LATEST UPDATE — router v3 trained on 1,250 questions; honest held-out result
 
 Generated 1,000 new dev-only questions (200 per category; 1,000 unique, no overlap with frozen test), collected 3,000 new real GPU outcomes with zero errors, and trained router v3 on 1,250 total examples. New 1,000 accuracy: small51.5%, medium72.6%, strong83.3%. Combined OOF baselines: small51.36%, medium72.08%, strong82.80%, rules77.04%. New trainer option --selection-objective quality. Two v3 variants:

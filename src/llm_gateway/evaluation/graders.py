@@ -168,13 +168,15 @@ def normalize_label(content: str) -> str:
 
 def grade_label(content: str, expected: str, allowed: list[str]) -> GradeResult:
     cleaned = normalize_label(content)
-    if cleaned in allowed:
-        return GradeResult(cleaned == expected.lower(), cleaned, "exact_label")
+    allowed_lower = [str(label).lower() for label in allowed]
+    expected_lower = str(expected).lower()
+    if cleaned in allowed_lower:
+        return GradeResult(cleaned == expected_lower, cleaned, "exact_label")
     found: list[tuple[int, str]] = []
     negated: list[tuple[int, str]] = []
     negation_prefix = re.compile(r"(?:\bnot|\brather than|\binstead of|\bnever|\bno longer|\bisn't|\bis not|\bdoesn't|\bdoes not)\s+(?:an?\s+|the\s+)?$")
-    for label in allowed:
-        for match in re.finditer(rf"\b{re.escape(label.lower())}\b", cleaned):
+    for label in allowed_lower:
+        for match in re.finditer(rf"\b{re.escape(label)}\b", cleaned):
             before = cleaned[max(0, match.start() - 28) : match.start()]
             if negation_prefix.search(before):
                 negated.append((match.start(), label))
@@ -183,7 +185,7 @@ def grade_label(content: str, expected: str, allowed: list[str]) -> GradeResult:
     if found:
         found.sort(key=lambda pair: pair[0])
         predicted = found[-1][1]
-        return GradeResult(predicted == expected.lower(), predicted, "last_non_negated_label_mention")
+        return GradeResult(predicted == expected_lower, predicted, "last_non_negated_label_mention")
     if negated:
         negated.sort(key=lambda pair: pair[0])
         return GradeResult(False, negated[-1][1], "only_negated_label_mentions")

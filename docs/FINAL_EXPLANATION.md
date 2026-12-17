@@ -141,3 +141,8 @@ Added a planner → strong workers → independent reviewer layer above the gate
 ## UPDATE — router v3 trained on 1,250 questions
 
 Generated1,000 new dev-only questions (200/category), collected3,000 new real GPU outcomes with zero errors, and trained v3 on1,250 total. New1000 accuracy small51.5%, medium72.6%, strong83.3%. On frozen test100: learned_v3 latency-selected 78% at134.5ms using all three tiers; learned_v3_quality max-OOF 81% at290.6ms; learned_v2 remains81% at275.5ms and remains default. More data did not improve best held-out accuracy; v3 latency-selected is a useful cheaper compromise, v3 quality does not dominate v2. Fine-tuning not started. See docs/ROUTER_V3.md and reports/router_v3/README.md.
+
+
+## UPDATE — realistic public benchmark and confidence cascade
+
+Added frozen 200-item realistic benchmark: GSM8K40 math, SQuAD v2 40 grounded QA, MMLU40 knowledge, Banking77 40 classification, HumanEval40 code execution tests. Results: strong70.5%, rules69.5%, learned_v2 69.0%, learned_v3 55.5%, learned_v3_quality70.0%, confidence cascade66.5%, medium61%, small24.5%. The synthetic router gains did not generalize to public tasks. The cascade using mean token logprob thresholds looked good on dev (81.6%) but was overconfident on realistic data. No default policy was changed. Added label-grader case-insensitive fix, HumanEval execution grader, CI workflow. See docs/REALISTIC_BENCHMARK.md and reports/real_bench/README.md.

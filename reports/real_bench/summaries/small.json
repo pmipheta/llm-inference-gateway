@@ -1,0 +1,45 @@
+{
+  "dataset": "eval/datasets/real_bench_200.jsonl",
+  "label": "small",
+  "model": "small",
+  "n": 200,
+  "correct": 49,
+  "accuracy": 0.245,
+  "per_category": {
+    "classification": {
+      "n": 40,
+      "correct": 12,
+      "accuracy": 0.3
+    },
+    "code": {
+      "n": 40,
+      "correct": 8,
+      "accuracy": 0.2
+    },
+    "grounded_qa": {
+      "n": 40,
+      "correct": 27,
+      "accuracy": 0.675
+    },
+    "knowledge": {
+      "n": 40,
+      "correct": 1,
+      "accuracy": 0.025
+    },
+    "math": {
+      "n": 40,
+      "correct": 1,
+      "accuracy": 0.025
+    }
+  },
+  "avg_latency_ms": 172.90551,
+  "p95_latency_ms": 637.913,
+  "avg_prompt_tokens": 159.48,
+  "avg_completion_tokens": 60.775,
+  "served_models": {
+    "qwen-small": 200
+  },
+  "errors": 0,
+  "total_wall_s": 38.011158699999214,
+  "generated_at_utc": "2026-12-17T15:27:42.515119+00:00"
+}

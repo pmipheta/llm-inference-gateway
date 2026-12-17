@@ -1,0 +1,47 @@
+{
+  "name": "real_bench_200",
+  "created_at": "2026-12-17",
+  "seed": 20261218,
+  "count": 200,
+  "categories": {
+    "classification": 40,
+    "code": 40,
+    "grounded_qa": 40,
+    "knowledge": 40,
+    "math": 40
+  },
+  "sources": {
+    "math": {
+      "dataset": "GSM8K test",
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+      "sampled": 40
+    },
+    "grounded_qa": {
+      "dataset": "SQuAD v2 dev answerable",
+      "license": "CC BY-SA 4.0",
+      "url": "https://raw.githubusercontent.com/rajpurkar/SQuAD-explorer/master/dataset/dev-v2.0.json",
+      "sampled": 40
+    },
+    "knowledge": {
+      "dataset": "MMLU test",
+      "license": "MIT",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=cais%2Fmmlu&config=all&split=test",
+      "sampled": 40
+    },
+    "classification": {
+      "dataset": "Banking77 test, 10 intents",
+      "license": "CC BY 4.0",
+      "url": "https://huggingface.co/datasets/PolyAI/banking77/resolve/main/data/test-00000-of-00001.parquet",
+      "sampled": 40
+    },
+    "code": {
+      "dataset": "HumanEval",
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz",
+      "sampled": 40
+    }
+  },
+  "sha256": "888a342bbf26f904d552bff0afd98b321407d66ab7d9d50b2441939082a07c1f",
+  "note": "Frozen external-style benchmark. Never use for training/router selection. HumanEval code is executed only as benchmark tests."
+}

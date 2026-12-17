@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install project and dev tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests
+      - name: Unit and contract tests (no GPU, no network)
+        run: pytest -q
+      - name: Verify trained router artifacts load
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from llm_gateway.config import load_gateway_config
+          from llm_gateway.routing.policies import build_routers
+          config = load_gateway_config(Path("configs/vulkan.yaml"))
+          routers = build_routers(config)
+          assert "learned_v2" in routers and "learned_v3" in routers
+          print("router artifacts load:", sorted(routers))
+          PY

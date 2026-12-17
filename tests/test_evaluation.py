@@ -301,3 +301,23 @@ def test_router_training_uses_only_dev_patterns_and_exports_usable_artifact():
             dev_small_path=_jsonl(workdir / "small_short.jsonl", small_records[:5]), dev_strong_path=strong_path,
             dataset_path=dataset, output_path=workdir / "never.json",
         )
+
+
+def test_label_grader_is_case_insensitive_for_uppercase_choices():
+    allowed = ["A", "B", "C", "D"]
+    assert grade("label", "C", "C", allowed=allowed).correct is True
+    assert grade("label", "C", "c", allowed=allowed).correct is True
+    assert grade("label", "C", "The answer is C.", allowed=allowed).correct is True
+    assert grade("label", "C", "A", allowed=allowed).correct is False
+
+
+def test_humaneval_execution_grader_accepts_canonical_solution_and_rejects_wrong():
+    from llm_gateway.evaluation.code_grader import grade_code_tests
+
+    items = [json.loads(line) for line in (ROOT / "eval" / "datasets" / "real_bench_200.jsonl").read_text(encoding="utf-8").splitlines()]
+    item = next(x for x in items if x["grader"] == "code_tests")
+    prompt_code = item["messages"][0]["content"].split("with no explanation.\n\n", 1)[1]
+    good = grade_code_tests(item["canonical_solution"], prompt_code, item["test_code"], item["entry_point"])
+    assert good.correct is True
+    bad = grade_code_tests("def " + item["entry_point"] + "(*args, **kwargs):\n    return None", prompt_code, item["test_code"], item["entry_point"])
+    assert bad.correct is False

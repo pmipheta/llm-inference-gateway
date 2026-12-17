@@ -1,5 +1,7 @@
 # LLM Inference Gateway
 
+[![CI](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml)
+
 A production-minded, portfolio-ready **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
 
 Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths work:** the native ROCm/PyTorch engine and the faster llama.cpp Vulkan engine. The current Vulkan setup is an **optimized Option B three-tier GPU stack**: Fast Qwen2.5-0.5B Q4_K_M, Medium Qwen2.5-3B Q4_K_M, and Strong Qwen2.5-14B Q5_K_M. Its default `auto` router is **learned_v2** — a TF-IDF + handcrafted-feature, confidence-gated three-tier router trained on 250 dev prompts. On 100 untouched held-out prompts it matched always-strong accuracy (81.0%) while using 44% less average backend latency; it beat the rules policy by 7 accuracy points. A newer router trained on **1,250 questions** was also evaluated: `route:learned_v3` gives 78% at 134.5 ms (efficient option using all tiers), while `route:learned_v3_quality` gives 81% at 290.6 ms; more data did not beat v2 on held-out accuracy, so learned_v2 remains the default. See [docs/ROUTER_V3.md](docs/ROUTER_V3.md), [reports/router_v3/README.md](reports/router_v3/README.md), and [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md), [optimized GPU report](reports/vulkan_gpu_option_b_tuned/README.md), [router v2 report](reports/router_v2/README.md), [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md), and the historical [CPU-fallback report](reports/cpu_fallback/REPORT.md).
@@ -53,6 +55,10 @@ Type a question, press Enter, read the streamed answer. Type exit to quit. One-s
 ```
 
 With model `auto`, the default `learned_v2` router sends high-confidence easy prompts to small and escalates uncertain or hard prompts to strong; it is quality-first and does not currently select medium on the test suite. Optional newer routers: `--model route:learned_v3` (trained on 1,250 questions; 78% accuracy, 134.5 ms, uses small/medium/strong) or `--model route:learned_v3_quality` (81% accuracy, 290.6 ms). Use `--model route:rules` for the cheapest keyword rules (extraction→small, classification/grounded QA→medium, math/code→strong), or force small/medium/strong explicitly. Or open http://127.0.0.1:8000/docs in a browser and use POST /v1/chat/completions interactively.
+
+### Realistic external benchmark (new)
+
+A frozen 200-item benchmark from public datasets — GSM8K math, SQuAD v2 grounded QA, MMLU knowledge, Banking77 classification, and HumanEval code graded by unit tests — is available in eval/datasets/real_bench_200.jsonl. On this benchmark always-strong scored **70.5%**, rules **69.5%**, learned_v2 **69.0%**, learned_v3 **55.5%**, learned_v3_quality **70.0%**, and a logprob confidence-cascade prototype **66.5%**. The synthetic router gains did not generalize to realistic public tasks. Default remains learned_v2 pending realistic development data. Details: [docs/REALISTIC_BENCHMARK.md](docs/REALISTIC_BENCHMARK.md) and [reports/real_bench/README.md](reports/real_bench/README.md). GitHub Actions CI is configured in .github/workflows/ci.yml.
 
 ### Quality-first agent team (new)
 
@@ -312,7 +318,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 86 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 88 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 
