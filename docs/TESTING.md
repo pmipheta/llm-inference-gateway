@@ -1,6 +1,6 @@
 # Testing Coverage
 
-Current suite: **110 tests**, no GPU or network required.
+Current suite: **1250 tests**, no GPU or network required. The 1250 cases run in about 6 seconds because the largest matrices are deterministic parameterized tests.
 
 | Module | Tests | Focus |
 | --- | ---: | --- |
@@ -18,6 +18,7 @@ Current suite: **110 tests**, no GPU or network required.
 | test_rate_limit.py | 4 | token bucket |
 | test_routing.py | 8 | routing policies and learned router |
 | test_service.py | 14 | gateway orchestration, streaming, fallback |
+| test_matrix.py | 1140 | 700 dataset item contracts, 200 calculator oracle cases, 100 safe-Python programs, 100 numeric-format cases, 40 label-grading cases |
 | test_strong_only.py | 3 | strong-only config, router, API surface |
 | test_three_tier.py | 4 | three-tier config, routing, learned_v2 artifact |
 
