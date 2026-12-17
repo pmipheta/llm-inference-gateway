@@ -65,8 +65,10 @@ Tier guidance: small only for trivial extraction or formatting; medium for class
 or simple grounded QA; strong for math, code, reasoning, drafting or anything risky.
 Use tools only when needed. Available tools are described in the user message. Never ask
 for a tool that is not listed. For any Python code-tracing task, include python_snippet in
-allowed_tools so the worker can verify the printed output instead of guessing. All worker
-results must be validated by the separate reviewer."""
+allowed_tools so the worker can verify the printed output instead of guessing. For math
+word problems, include python_snippet so the worker can verify the numeric result. For
+factual or encyclopedic knowledge questions, include knowledge_search so the worker can
+retrieve local evidence. All worker results must be validated by the separate reviewer."""
 
 WORKER_SYSTEM = """You are a worker agent executing one bounded contract.
 Return ONLY one JSON object matching this shape:

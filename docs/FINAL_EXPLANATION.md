@@ -151,3 +151,8 @@ Added frozen 200-item realistic benchmark: GSM8K40 math, SQuAD v2 40 grounded QA
 ## UPDATE — realistic dev follow-up and quality-first default
 
 Built real_dev_500 from separate public splits (GSM8K train, SQuAD v2 train, MMLU validation, Banking77 train, MBPP sanitized). Collected 1500 zero-error GPU outcomes: small36.2%, medium60.8%, strong69.0%. Trained learned_v4 on realistic dev only: OOF69.4%, frozen benchmark69.5%, not better than always-strong70.5% or rules69.5%. Realistic-dev logprobs show confidence useful for classification/code/grounded but small-model confidence near random for knowledge/math; medium confidence better there. Real-dev global cascade improved to68.5% on frozen benchmark (from66.5% synthetic calibration) but still below strong/rules; per-category cascade also68.5%. Therefore switched quality-first default to always_strong, rules remains cheaper option, learned routers/cascades optional. Added evaluator 429 retry/resume. See reports/real_dev/README.md.
+
+
+## UPDATE — RAG and verified math/code tools
+
+Added local BM25 RAG over93 Wikipedia intro extracts with source URLs and [doc-id] citations (scripts/rag_ask.py, knowledge_search agent tool). Demo12/12 retrieval/citations; baseline and RAG both12/12 on simple facts. Added verified math workflow: strong model writes safe Python code, restricted interpreter executes it, retry on error; scored33/40=82.5% on realistic GSM8K subset vs strong35%. Verified code tracing runs exact fenced snippet;20/20=100% vs strong50%. Avg math latency7.98s, verified rate95%. See docs/RAG_AND_VERIFIED_TOOLS.md and reports/rag, reports/verified. No fine-tuning.

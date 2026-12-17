@@ -42,6 +42,7 @@ The orchestrator is in src/llm_gateway/agents/orchestrator.py. It is synchronous
 - calculator — AST-based arithmetic only; no eval, no arbitrary code.
 - policy_lookup — searches approved support policy snippets in configs/support_policies.json.
 - python_snippet — restricted AST interpreter for small deterministic code-tracing tasks. Supports assignments, for/if, simple functions, lists/tuples, slicing, range, len, sum and print. Rejects imports, attribute access, while, file/network access, private names and oversized ranges. This is a restricted subset, not a general sandbox.
+- knowledge_search — BM25 search over 93 local Wikipedia intro extracts with source URLs; added for factual/knowledge questions. See docs/RAG_AND_VERIFIED_TOOLS.md.
 
 A worker can request up to 3 allowed tools in one round; the orchestrator executes them and sends results back for the final AgentResult. The live ticket-triage test used policy_lookup and returned correct billing JSON. Code-tracing tests used python_snippet and corrected answers that the raw strong model got wrong.
 

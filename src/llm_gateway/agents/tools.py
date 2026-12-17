@@ -139,7 +139,7 @@ def _policy_handler(policies: list[dict[str, str]]):
     return handler
 
 
-def default_tools(policies_path: Path | None = None) -> ToolRegistry:
+def default_tools(policies_path: Path | None = None, knowledge_path: Path | None = None) -> ToolRegistry:
     registry = ToolRegistry()
     registry.register(
         ToolSpec(
@@ -168,6 +168,21 @@ def default_tools(policies_path: Path | None = None) -> ToolRegistry:
             handler=_policy_handler(policies),
         )
     )
+    try:
+        from .knowledge import KnowledgeBase
+
+        knowledge_base = KnowledgeBase.from_jsonl(knowledge_path)
+        registry.register(
+            ToolSpec(
+                name="knowledge_search",
+                description="Search the local Wikipedia knowledge base for factual or encyclopedic evidence. Use before answering knowledge questions.",
+                parameters={"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+                handler=lambda args: {"query": args.get("query", ""), "results": knowledge_base.search_documents(str(args.get("query", "")), min(5, max(1, int(args.get("k", 3)))))}
+            )
+        )
+    except FileNotFoundError:
+        # RAG tool is optional if the knowledge base snapshot is not present.
+        pass
     return registry
 
 

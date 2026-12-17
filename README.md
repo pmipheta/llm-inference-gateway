@@ -60,6 +60,14 @@ With model `auto`, the quality-first default is **always-strong** after realisti
 
 A frozen 200-item benchmark from public datasets — GSM8K math, SQuAD v2 grounded QA, MMLU knowledge, Banking77 classification, and HumanEval code graded by unit tests — is available in eval/datasets/real_bench_200.jsonl. On this benchmark always-strong scored **70.5%**, rules **69.5%**, learned_v2 **69.0%**, learned_v3 **55.5%**, learned_v3_quality **70.0%**, and a logprob confidence-cascade prototype **66.5%**. The synthetic router gains did not generalize to realistic public tasks. Default remains learned_v2 pending realistic development data. Details: [docs/REALISTIC_BENCHMARK.md](docs/REALISTIC_BENCHMARK.md) and [reports/real_bench/README.md](reports/real_bench/README.md). GitHub Actions CI is configured in .github/workflows/ci.yml.
 
+### RAG knowledge and verified math/code tools (new)
+
+- **RAG:** local BM25 knowledge base of 93 Wikipedia intro extracts (data/knowledge_base.jsonl), top-3 grounded answer with [doc-id] citations. Run scripts/rag_ask.py. The agent tool registry now includes knowledge_search.
+- **Verified math:** strong model writes a safe Python snippet, restricted interpreter executes it, printed result is returned only if execution succeeds (one retry on error). Run scripts/verified_solve.py --mode math "..." — scored **33/40=82.5%** on realistic GSM8K math vs strong35%.
+- **Verified code tracing:** extracts fenced Python and runs restricted python_snippet; **20/20=100%** on synthetic code tests vs strong50%. Run scripts/verified_solve.py --mode code "...".
+- RAG demo: 12/12 retrieval hit@3 and 12/12 correct citations; baseline also got all 12 simple facts, so this demonstrates grounding/citations, not an accuracy gain.
+- Details: [docs/RAG_AND_VERIFIED_TOOLS.md](docs/RAG_AND_VERIFIED_TOOLS.md), reports/rag/README.md, reports/verified/README.md. Tests now include RAG and verified workflows.
+
 ### Quality-first agent team (new)
 
 A planner → strong workers → independent reviewer layer sits above the gateway. It uses structured Pydantic contracts, bounded retries, safe tools (calculator, support-policy lookup, restricted Python snippet verification), SQLite audit logs, and approved-run episodic memory. It never changes model weights and never executes arbitrary shell commands.
@@ -318,7 +326,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 88 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 92 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 

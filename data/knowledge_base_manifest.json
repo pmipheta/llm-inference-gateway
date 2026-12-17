@@ -1,0 +1,11 @@
+{
+  "name": "wikipedia_intro_knowledge_base",
+  "documents": 93,
+  "topics_requested": 93,
+  "total_chars": 237889,
+  "sha256": "6b059fae1e7529c484daa898ba2ef36216ef338377cb89b1aa3d9bbd2e57dcb6",
+  "source": "https://en.wikipedia.org/w/api.php",
+  "license": "Wikipedia text CC BY-SA 4.0",
+  "retrieved_at": "2026-12-17",
+  "note": "Local snapshot of intro extracts for RAG; not exhaustive and not a current encyclopedia."
+}

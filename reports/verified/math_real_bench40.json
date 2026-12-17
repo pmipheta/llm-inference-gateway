@@ -1,0 +1,11 @@
+{
+  "task": "math",
+  "dataset": "eval/datasets/real_bench_200.jsonl",
+  "n": 40,
+  "correct": 33,
+  "accuracy": 0.825,
+  "verified_rate": 0.95,
+  "avg_latency_ms": 7979.1075,
+  "avg_prompt_tokens": 229.375,
+  "avg_completion_tokens": 60.775
+}

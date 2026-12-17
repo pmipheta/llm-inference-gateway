@@ -1,0 +1,11 @@
+{
+  "task": "code_trace",
+  "dataset": "eval/datasets/test.jsonl",
+  "n": 20,
+  "correct": 20,
+  "accuracy": 1.0,
+  "verified_rate": 1.0,
+  "avg_latency_ms": 0.0,
+  "avg_prompt_tokens": 0,
+  "avg_completion_tokens": 0
+}

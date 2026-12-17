@@ -1,0 +1,10 @@
+{
+  "n": 12,
+  "retrieval_hit_at_3": 12,
+  "baseline_keyword_correct": 12,
+  "rag_keyword_correct": 12,
+  "expected_citation_present": 12,
+  "avg_rag_prompt_tokens": 499.6666666666667,
+  "avg_rag_completion_tokens": 30.25,
+  "note": "Small curated demo set over the local corpus; not a general RAG benchmark and not used for tuning."
+}
