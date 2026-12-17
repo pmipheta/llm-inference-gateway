@@ -18,7 +18,7 @@ jobs:
       - name: Install project and dev tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+          python -m pip install -e ".[dev,report]"
       - name: Lint
         run: ruff check src tests
       - name: Unit and contract tests (no GPU, no network)
