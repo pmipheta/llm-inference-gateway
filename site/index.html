@@ -3,110 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLM Inference Gateway — Quality-first local AI infrastructure</title>
-<meta name="description" content="A quality-first local LLM gateway on AMD Radeon: routing, verified tools, RAG, agent teams and honest evaluation.">
+<title>LLM Inference Gateway — One gateway. Many routes. Real evidence.</title>
+<meta name="description" content="A colourful local LLM gateway on AMD Radeon: routing, verified math and code, RAG, agent teams and honest evaluation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
-:root{--bg:#060b18;--bg2:#0b1225;--panel:rgba(18,28,52,.72);--panel2:#111c37;--ink:#f0f5ff;--muted:#91a3c5;--dim:#64779c;--line:rgba(130,160,220,.16);--accent:#69b5ff;--accent2:#47e6b1;--violet:#a48cff;--warm:#ffbd72;--shadow:0 24px 80px rgba(0,0,0,.38)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 900px 500px at 82% 2%,rgba(66,130,255,.20),transparent 70%),radial-gradient(ellipse 700px 500px at 8% 35%,rgba(66,230,177,.07),transparent 70%),var(--bg)}
-body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;background-image:linear-gradient(rgba(120,150,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,220,.05) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
-a{color:#99ccff;text-decoration:none}a:hover{color:white}header{position:sticky;top:0;z-index:20;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;background:rgba(6,11,24,.7);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.2px;font-size:16px}.mark{width:31px;height:31px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#04101b;font-weight:900;box-shadow:0 0 26px rgba(71,230,177,.25)}
-nav{display:flex;align-items:center;gap:8px}nav a{font-size:13px;color:var(--muted);padding:7px 11px;border-radius:8px}nav a:hover{background:rgba(255,255,255,.05);color:var(--ink)}nav .gh{border:1px solid var(--line);color:var(--ink)}
-main{max-width:1160px;margin:auto;padding:0 24px}section{padding:88px 0;border-bottom:1px solid var(--line);position:relative}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2.1px;color:var(--accent2);font-weight:750;margin-bottom:15px}h1,h2,h3{line-height:1.13;letter-spacing:-1.4px;margin:0}h1{font-size:clamp(42px,6.4vw,78px);max-width:850px;font-weight:760}h1 em{font-style:normal;background:linear-gradient(110deg,#7ec4ff 5%,#5bf2c4 55%,#b8a3ff);-webkit-background-clip:text;background-clip:text;color:transparent}h2{font-size:clamp(30px,4vw,47px);margin-bottom:18px}h3{font-size:19px;letter-spacing:-.3px}.lead{font-size:18px;color:#b8c7e3;max-width:760px;margin:20px 0 0}.muted{color:var(--muted)}
-.hero{padding-top:74px;display:grid;grid-template-columns:1.45fr .8fr;gap:48px;align-items:center;min-height:78vh}.hero .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(71,230,177,.25);background:rgba(71,230,177,.08);padding:6px 12px;border-radius:999px;color:#9af4d5;font-size:12px;font-weight:600;margin-bottom:25px}.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 4px rgba(71,230,177,.13);animation:pulse 2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(71,230,177,0)}}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:31px}.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:11px;font-size:14px;font-weight:700;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.035);transition:.2s}.btn:hover{transform:translateY(-2px);border-color:#46669f;color:white}.btn.primary{background:linear-gradient(135deg,#4f9cff,#43d7ae);color:#04101b;border:0;box-shadow:0 10px 30px rgba(70,180,220,.23)}.btn.primary:hover{filter:brightness(1.08)}
-.hero-art{position:relative;min-height:370px;display:flex;align-items:center;justify-content:center}.orb{position:absolute;width:310px;height:310px;border-radius:50%;background:conic-gradient(from 120deg,rgba(88,166,255,.35),rgba(71,230,177,.35),rgba(164,140,255,.35),rgba(88,166,255,.35));filter:blur(45px);opacity:.6;animation:float 8s ease-in-out infinite}@keyframes float{50%{transform:translate3d(12px,-14px,0) scale(1.06)}}
-.console{position:relative;width:100%;max-width:390px;background:rgba(12,20,40,.86);border:1px solid rgba(145,175,235,.24);border-radius:18px;padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(12px);transform:rotate(1.2deg)}.console-head{display:flex;gap:6px;margin-bottom:16px}.console-head i{width:9px;height:9px;border-radius:50%;background:#425271}.console-head i:first-child{background:#ff6e78}.console-head i:nth-child(2){background:#ffc25e}.console-head i:nth-child(3){background:#43d7ae}.console-title{font-size:11px;letter-spacing:1.4px;color:var(--dim);margin-bottom:9px}.console-line{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px dashed rgba(145,175,235,.13)}.console-line:last-child{border:0}.console-line b{color:#c6d7f4}.console-line span{color:var(--accent2);font-family:ui-monospace,Consolas,monospace;font-size:12px}.console .gpu{margin-top:15px;padding:12px;border-radius:11px;background:rgba(69,168,255,.08);border:1px solid rgba(105,181,255,.18);font-size:12px;color:#bdd9fa}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}.chip{border:1px solid rgba(130,160,220,.22);background:rgba(255,255,255,.035);border-radius:999px;padding:5px 11px;font-size:12px;color:#b6c9e8}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}.metric{background:linear-gradient(150deg,rgba(22,35,65,.8),rgba(12,21,40,.75));border:1px solid var(--line);border-radius:17px;padding:21px}.metric .num{font-size:36px;font-weight:780;letter-spacing:-1.4px;color:#e8f3ff}.metric .label{font-size:12px;color:var(--muted);margin-top:3px}.metric .delta{font-size:11px;color:var(--accent2);margin-top:10px}.metric.hi{border-color:rgba(71,230,177,.35);background:linear-gradient(150deg,rgba(20,66,65,.65),rgba(11,24,42,.8))}
-.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.15fr .85fr}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:23px;transition:.25s;backdrop-filter:blur(10px)}.card:hover{transform:translateY(-4px);border-color:rgba(126,178,255,.35);box-shadow:0 15px 40px rgba(0,0,0,.22)}.card p{color:var(--muted);font-size:14px;margin:8px 0 0}.icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;margin-bottom:15px;background:rgba(105,181,255,.11);border:1px solid rgba(105,181,255,.22)}.icon.green{background:rgba(71,230,177,.09);border-color:rgba(71,230,177,.2)}.icon.violet{background:rgba(164,140,255,.1);border-color:rgba(164,140,255,.22)}
-.arch{margin-top:26px;background:linear-gradient(150deg,rgba(18,30,56,.85),rgba(8,15,30,.82));border:1px solid var(--line);border-radius:20px;padding:26px}.arch-row{display:flex;gap:12px;align-items:center}.arch-node{flex:1;background:rgba(8,15,31,.78);border:1px solid rgba(130,160,220,.22);border-radius:13px;padding:15px;text-align:center;font-size:12px;color:var(--muted)}.arch-node b{display:block;color:#dce9ff;font-size:14px;margin-bottom:2px}.arch-arrow{color:var(--accent);font-size:22px}.arch-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.arch-box{background:rgba(105,181,255,.055);border:1px solid rgba(105,181,255,.15);border-radius:11px;padding:13px;font-size:12px;color:var(--muted)}.arch-box b{color:#cfe2ff}
-.bar-list{display:flex;flex-direction:column;gap:13px;margin-top:25px}.bar-row{display:grid;grid-template-columns:180px 1fr 70px;align-items:center;gap:14px;font-size:13px}.bar-track{height:10px;border-radius:99px;background:rgba(255,255,255,.055);overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3f8cff,#47e6b1);box-shadow:0 0 18px rgba(71,230,177,.25)}.bar-fill.warm{background:linear-gradient(90deg,#9a80ff,#69b5ff)}.bar-row b{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#d4e7ff;text-align:right}.bar-label{color:#b4c4e2}.table-wrap{overflow:auto;margin-top:24px;border:1px solid var(--line);border-radius:15px}.table-wrap table{width:100%;border-collapse:collapse;font-size:13px}.table-wrap th,.table-wrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.table-wrap th{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);background:rgba(255,255,255,.025)}.table-wrap td:not(:first-child),.table-wrap th:not(:first-child){text-align:right}.table-wrap tr:last-child td{border-bottom:0}.good{color:#7cf2ca;font-weight:700}
-.timeline{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:25px}.step{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:21px}.step .n{font-family:ui-monospace,Consolas,monospace;color:var(--accent2);font-size:12px;margin-bottom:8px}.step p{margin:7px 0 0;color:var(--muted);font-size:13.5px}
-.terminal{background:#080f1f;border:1px solid var(--line);border-radius:17px;overflow:hidden;margin-top:22px;box-shadow:var(--shadow)}.terminal-top{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--line);font-size:11px;color:var(--dim);letter-spacing:.8px}.terminal pre{margin:0;padding:19px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.8;color:#cfe0ff;overflow:auto}.terminal .c{color:#5d739b}.terminal .k{color:#79d7ff}.copy{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:7px;padding:5px 9px;cursor:pointer;font-size:11px}.copy:hover{color:white}
-.footer-note{font-size:12px;color:var(--dim);margin-top:15px}.quote{border-left:2px solid var(--accent);padding:2px 18px;margin:25px 0 0;color:#b9cae8;font-size:15px}
-.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}.js .reveal.show{opacity:1;transform:none}
-footer{max-width:1160px;margin:auto;padding:28px 24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--dim);font-size:12px}
-@media(max-width:930px){.hero{grid-template-columns:1fr;gap:25px;min-height:auto}.hero-art{min-height:270px}.g3,.metrics,.timeline{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}nav a:not(.gh){display:none}}
-@media(max-width:600px){main{padding:0 17px}header{padding:13px 17px}section{padding:62px 0}.g3,.metrics,.timeline,.arch-detail{grid-template-columns:1fr}.arch-row{flex-direction:column}.arch-arrow{transform:rotate(90deg)}.bar-row{grid-template-columns:1fr;gap:6px}.bar-row b{text-align:left}.table-wrap{font-size:12px}h1{font-size:42px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--paper:#f7f3ff;--ink:#171230;--cobalt:#335cff;--orange:#ff7a33;--pink:#ff3d9a;--lime:#b8f34a;--sun:#ffd84d;--violet:#8b5cf6;--sky:#47d8ff;--white:#fffdf8;--muted:#605b7d;--line:#dcd4f4;--shadow:6px 6px 0 #171230}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans","Segoe UI",sans-serif;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.04em;line-height:1.03;margin:0}h1{font-size:clamp(52px,7.3vw,96px);font-weight:800;max-width:820px}h2{font-size:clamp(37px,5vw,62px);font-weight:800;margin-bottom:16px}h3{font-size:22px;font-weight:700;letter-spacing:-.02em}.mono,code,pre{font-family:"JetBrains Mono",Consolas,monospace}a{color:var(--ink)}a:hover{color:var(--cobalt)}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:26px 26px;opacity:.8;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+body:after{content:"";position:fixed;inset:0;z-index:-4;background:radial-gradient(700px 600px at 92% 0%,rgba(71,216,255,.32),transparent 70%),radial-gradient(600px 500px at 0% 15%,rgba(255,61,154,.16),transparent 70%),var(--paper)}
+header{position:sticky;top:14px;z-index:20;width:min(1160px,calc(100% - 30px));margin:14px auto 0;display:flex;justify-content:space-between;align-items:center;gap:16px;background:rgba(255,253,248,.92);border:2px solid var(--ink);border-radius:18px;padding:10px 13px 10px 17px;box-shadow:4px 4px 0 var(--ink);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:17px;text-decoration:none}.mark{width:33px;height:33px;border-radius:11px;background:linear-gradient(135deg,var(--cobalt),var(--pink) 55%,var(--orange));display:grid;place-items:center;color:white;font-weight:800;font-size:18px;transform:rotate(-4deg)}
+nav{display:flex;align-items:center;gap:4px}nav a{font-size:13px;font-weight:600;text-decoration:none;padding:7px 11px;border-radius:9px}nav a:hover{background:var(--lime);color:var(--ink)}nav .gh{background:var(--ink);color:white;padding:8px 13px;border-radius:10px}nav .gh:hover{background:var(--cobalt);color:white}
+main{max-width:1160px;margin:auto;padding:0 24px}section{padding:85px 0;position:relative}.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:16px}.kicker:before{content:"";width:28px;height:8px;border-radius:99px;background:var(--orange)}
+.lead{font-size:19px;line-height:1.65;color:#3f3a60;max-width:760px;margin:22px 0 0}.muted{color:var(--muted)}
+.hero{padding-top:60px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;min-height:78vh}.hero .kicker{background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:7px 13px;box-shadow:3px 3px 0 var(--ink)}.hero h1 .underline{text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:8px;text-underline-offset:6px}.hero h1 .blue{color:var(--cobalt)}.hero h1 .orange{color:var(--orange)}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:31px}.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 19px;border:2px solid var(--ink);border-radius:13px;text-decoration:none;font-weight:700;font-size:14px;box-shadow:4px 4px 0 var(--ink);background:var(--white);color:var(--ink);transition:transform .15s,box-shadow .15s}.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);color:var(--ink)}.btn.primary{background:var(--cobalt);color:white}.btn.primary:hover{color:white}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}.tag{border:1.5px solid var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;background:var(--white)}.tag.pink{background:#ffe3f1}.tag.blue{background:#e2e9ff}.tag.lime{background:#efffd0}.tag.yellow{background:#fff2bf}
+.route-board{position:relative;height:450px;border:2px solid var(--ink);border-radius:28px;background:linear-gradient(145deg,#e8e2ff,#d9f4ff 60%,#fff1dc);box-shadow:9px 9px 0 var(--ink);overflow:hidden}.route-board:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:var(--sun);right:-75px;top:-85px;opacity:.95}.route-board:after{content:"";position:absolute;width:160px;height:160px;border-radius:42px;background:var(--lime);left:-62px;bottom:-55px;transform:rotate(25deg)}
+.board-label{position:absolute;left:20px;top:17px;background:var(--ink);color:white;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;z-index:3}
+.routes{position:absolute;inset:0;width:100%;height:100%}.routes path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:12 11;animation:flow 10s linear infinite}@keyframes flow{to{stroke-dashoffset:-230}}@media(prefers-reduced-motion:reduce){.routes path{animation:none}}
+.node{position:absolute;z-index:2;border:2px solid var(--ink);border-radius:16px;padding:11px 13px;background:var(--white);box-shadow:4px 4px 0 var(--ink);min-width:125px}.node b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:16px;line-height:1.15}.node span{font-size:11px;color:var(--muted)}.node.gw{left:25px;top:150px;background:var(--cobalt);color:white;min-width:158px;padding:18px}.node.gw b{font-size:22px}.node.gw span{color:#dbe5ff}.node.n1{right:26px;top:78px;background:#fff0e3}.node.n2{right:26px;top:180px;background:#e9ffd0}.node.n3{right:26px;top:282px;background:#ffe2ef}.node.n4{left:82px;bottom:36px;background:#fff2bd}
+.band{margin-top:10px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--sun);overflow:hidden;transform:rotate(-1deg);width:104%;margin-left:-2%}.band-inner{display:flex;white-space:nowrap;gap:30px;padding:12px 0;font-family:"Bricolage Grotesque",sans-serif;font-size:20px;font-weight:750;animation:slide 24s linear infinite}@keyframes slide{to{transform:translateX(-50%)}}.band span:nth-child(3n+1){color:var(--cobalt)}.band span:nth-child(3n+2){color:var(--pink)}.band span:nth-child(3n){color:var(--ink)}@media(prefers-reduced-motion:reduce){.band-inner{animation:none}}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}.metric{border:2px solid var(--ink);border-radius:20px;padding:23px;box-shadow:5px 5px 0 var(--ink);min-height:155px}.metric .num{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:44px;line-height:1;letter-spacing:-.05em}.metric .label{font-size:13px;font-weight:600;margin-top:9px}.metric .sub{font-size:11px;margin-top:4px;opacity:.8}.metric.blue{background:var(--cobalt);color:white}.metric.orange{background:var(--orange)}.metric.lime{background:var(--lime)}.metric.violet{background:var(--violet);color:white}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1.1fr .9fr}.g3{grid-template-columns:repeat(3,1fr)}.card{background:var(--white);border:2px solid var(--ink);border-radius:20px;padding:24px;box-shadow:4px 4px 0 var(--ink)}.card p{color:var(--muted);font-size:14px;margin:8px 0 0}.card .pill{display:inline-block;background:var(--lime);border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin-bottom:13px}.card .pill.pink{background:#ffd7ea}.card .pill.blue{background:#dbe5ff}.card .pill.orange{background:#ffe0ca}
+.bar-list{display:flex;flex-direction:column;gap:15px;margin-top:23px}.bar-row{display:grid;grid-template-columns:150px 1fr 66px;gap:12px;align-items:center;font-size:13px;font-weight:600}.bar-track{height:17px;border:1.5px solid var(--ink);border-radius:99px;background:#ede9fb;overflow:hidden}.bar-fill{height:100%;background:var(--cobalt)}.bar-fill.orange{background:var(--orange)}.bar-fill.pink{background:var(--pink)}.bar-fill.lime{background:#7bcc16}.bar-fill.violet{background:var(--violet)}.bar-row b{text-align:right;font-family:"JetBrains Mono",monospace;font-size:12px}.result-table{width:100%;border-collapse:collapse;font-size:13px}.result-table td{padding:9px 0;border-bottom:1px dashed var(--line)}.result-table tr:last-child td{border:0}.result-table td:last-child{text-align:right;font-weight:700}.good{color:#287c00}.callout{background:var(--sun);border:2px solid var(--ink);border-radius:18px;padding:17px 20px;margin-top:23px;font-weight:600;box-shadow:4px 4px 0 var(--ink)}
+.arch{margin-top:24px;background:var(--white);border:2px solid var(--ink);border-radius:26px;padding:28px;box-shadow:7px 7px 0 var(--ink)}.arch-row{display:flex;align-items:stretch;gap:10px}.arch-node{flex:1;border:2px solid var(--ink);border-radius:16px;padding:17px;background:#f0ecff;font-size:13px;color:#504a6c}.arch-node b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:19px;color:var(--ink);margin-bottom:4px}.arch-node.blue{background:var(--cobalt);color:#dbe5ff}.arch-node.blue b{color:white}.arch-node.orange{background:#ffe0ca}.arch-node.lime{background:var(--lime)}.arch-arrow{align-self:center;font-size:25px;font-weight:800;color:var(--pink)}.arch-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.arch-box{border:1.5px solid var(--ink);border-radius:14px;padding:14px;font-size:12.5px;color:#544c70;background:#fbf9ff}.arch-box b{color:var(--ink)}
+.timeline{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px}.step{border:2px solid var(--ink);border-radius:20px;padding:23px;box-shadow:4px 4px 0 var(--ink)}.step:nth-child(1){background:#ffe1cc}.step:nth-child(2){background:#e4e9ff}.step:nth-child(3){background:#edffd0}.step:nth-child(4){background:#ffe0ef}.step .num{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin-bottom:11px;background:white}.step p{font-size:14px;color:#50496c;margin:7px 0 0}
+.terminal{margin-top:23px;border:2px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 var(--ink);background:#241c45}.terminal-top{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;background:var(--pink);color:white;font-size:12px;font-weight:700;border-bottom:2px solid var(--ink)}.terminal pre{margin:0;padding:20px;color:#f8f4ff;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.8;overflow:auto}.terminal .c{color:#a79cd0}.terminal .k{color:var(--lime)}.copy{border:1.5px solid white;background:white;color:var(--ink);border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:12px}.copy:hover{background:var(--sun)}
+footer{max-width:1160px;margin:20px auto 0;padding:30px 24px 40px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:2px solid var(--ink);font-size:13px;font-weight:600}footer a{margin-left:16px}
+.reveal{opacity:1;transform:none}html.js .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}html.js .reveal.show{opacity:1;transform:none}
+@media(max-width:980px){.hero{grid-template-columns:1fr;gap:24px}.route-board{height:430px}.g2{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}nav a:not(.gh){display:none}.arch-row{flex-wrap:wrap}.arch-node{min-width:220px}.arch-arrow{display:none}}
+@media(max-width:640px){main{padding:0 17px}section{padding:60px 0}header{width:calc(100% - 18px);top:8px}.logo{font-size:15px}.metrics,.g3,.timeline,.arch-detail{grid-template-columns:1fr}h1{font-size:50px}.route-board{height:430px}.node{min-width:108px;padding:9px 10px}.node.gw{min-width:130px;left:16px}.node.n1,.node.n2,.node.n3{right:14px}.bar-row{grid-template-columns:1fr 66px;gap:6px}.bar-row .bar-label{grid-column:1/-1}.hero .lead{font-size:17px}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <header>
   <a class="logo" href="#top"><span class="mark">↗</span> LLM Inference Gateway</a>
-  <nav><a href="#results">Results</a><a href="#architecture">Architecture</a><a href="#features">Features</a><a href="#story">Story</a><a class="gh" href="https://github.com/pmipheta/llm-inference-gateway">GitHub ↗</a></nav>
+  <nav><a href="#evidence">Evidence</a><a href="#map">Route map</a><a href="#built">What I built</a><a href="#story">Story</a><a class="gh" href="https://github.com/pmipheta/llm-inference-gateway">GitHub</a></nav>
 </header>
 <main id="top">
 <section class="hero">
   <div>
-    <div class="badge"><span class="pulse"></span> Portfolio · Windows · AMD Radeon RX 9060 XT</div>
-    <h1>Quality-first <em>local AI</em> infrastructure.</h1>
-    <p class="lead">An OpenAI-compatible LLM gateway built around real GPU evidence: tiered Qwen2.5 serving, caching, rate limits, streaming metrics, verified math and code tools, RAG, and a planner→worker→reviewer agent team.</p>
-    <div class="cta"><a class="btn primary" href="https://github.com/pmipheta/llm-inference-gateway">View the source ↗</a><a class="btn" href="#results">See the evidence</a></div>
-    <div class="chips"><span class="chip">ROCm + Vulkan</span><span class="chip">Qwen2.5 14B Q5_K_M</span><span class="chip">95 tests</span><span class="chip">CI green</span><span class="chip">Grounded Auto 78.5%</span></div>
+    <div class="kicker">Local AI infrastructure · AMD Radeon RX 9060 XT</div>
+    <h1>One gateway.<br>Many <span class="blue">routes</span>.<br><span class="underline">Real evidence.</span></h1>
+    <p class="lead">An OpenAI-compatible LLM gateway on a real GPU: tiered Qwen2.5 serving, routing, caching, streaming metrics, verified math and code tools, RAG and a planner→worker→reviewer agent team.</p>
+    <div class="buttons"><a class="btn primary" href="https://github.com/pmipheta/llm-inference-gateway">View the source</a><a class="btn" href="#evidence">See the benchmark</a></div>
+    <div class="tags"><span class="tag blue">ROCm + Vulkan</span><span class="tag pink">Qwen2.5 14B Q5_K_M</span><span class="tag lime">95 tests</span><span class="tag yellow">Grounded Auto 78.5%</span></div>
   </div>
-  <div class="hero-art" aria-hidden="true">
-    <div class="orb"></div>
-    <div class="console">
-      <div class="console-head"><i></i><i></i><i></i></div>
-      <div class="console-title">GATEWAY TELEMETRY</div>
-      <div class="console-line"><b>POST /v1/chat/completions</b><span>200 OK</span></div>
-      <div class="console-line"><b>route</b><span>always_strong</span></div>
-      <div class="console-line"><b>verified math</b><span>82.5%</span></div>
-      <div class="console-line"><b>RAG citations</b><span>12 / 12</span></div>
-      <div class="console-line"><b>cache</b><span>hit · 0 ms</span></div>
-      <div class="gpu">◆ AMD Radeon RX 9060 XT · 16 GB VRAM · Vulkan strong-only · context 12288</div>
-    </div>
+  <div class="route-board" aria-label="Routing map from the gateway to verified math, RAG, code tracing and strong fallback">
+    <div class="board-label">a request's route</div>
+    <svg class="routes" viewBox="0 0 500 450" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M172 200 C250 130 310 110 390 115" stroke="#ff7a33"/>
+      <path d="M172 210 C270 200 310 205 390 218" stroke="#8b5cf6"/>
+      <path d="M172 225 C260 280 310 300 390 325" stroke="#ff3d9a"/>
+      <path d="M150 246 C150 330 165 350 205 390" stroke="#335cff"/>
+    </svg>
+    <div class="node gw"><b>Gateway</b><span>cache · limits · SSE</span></div>
+    <div class="node n1"><b>Verified math</b><span>35% → 82.5%</span></div>
+    <div class="node n2"><b>RAG knowledge</b><span>evidence + citations</span></div>
+    <div class="node n3"><b>Code tracing</b><span>50% → 100%</span></div>
+    <div class="node n4"><b>Always-strong</b><span>safe fallback</span></div>
   </div>
 </section>
 
-<section id="results" class="reveal">
-  <div class="eyebrow">Evidence over claims</div>
-  <h2>Measured on a frozen public benchmark.</h2>
+<div class="band" aria-hidden="true"><div class="band-inner"><span>verified math</span><span>✦</span><span>RAG citations</span><span>✦</span><span>agent team</span><span>✦</span><span>streaming SSE</span><span>✦</span><span>real GPU tests</span><span>✦</span><span>verified math</span><span>✦</span><span>RAG citations</span><span>✦</span><span>agent team</span><span>✦</span><span>streaming SSE</span><span>✦</span><span>real GPU tests</span><span>✦</span></div></div>
+
+<section id="evidence" class="reveal">
+  <div class="kicker">The evidence</div>
+  <h2>Measured on a frozen<br>public benchmark.</h2>
   <p class="lead">200 questions from GSM8K, SQuAD v2, MMLU, Banking77 and HumanEval — never used for training or threshold selection.</p>
   <div class="metrics">
-    <div class="metric hi"><div class="num">78.5%</div><div class="label">Grounded Auto · 157/200</div><div class="delta">↑ +8.0 pts over always-strong</div></div>
-    <div class="metric"><div class="num">70.5%</div><div class="label">Always-strong baseline · 141/200</div><div class="delta muted">the honest starting point</div></div>
-    <div class="metric"><div class="num">82.5%</div><div class="label">Verified math · 33/40</div><div class="delta">baseline was 35%</div></div>
-    <div class="metric"><div class="num">95</div><div class="label">automated tests passing</div><div class="delta muted">GitHub Actions green</div></div>
+    <div class="metric blue"><div class="num">78.5%</div><div class="label">Grounded Auto · 157/200</div><div class="sub">+8.0 points over always-strong</div></div>
+    <div class="metric orange"><div class="num">70.5%</div><div class="label">Always-strong · 141/200</div><div class="sub">the honest baseline</div></div>
+    <div class="metric lime"><div class="num">82.5%</div><div class="label">Verified math · 33/40</div><div class="sub">strong baseline was 35%</div></div>
+    <div class="metric violet"><div class="num">95</div><div class="label">tests passing</div><div class="sub">GitHub Actions green</div></div>
   </div>
   <div class="grid g2" style="margin-top:26px">
     <div class="card">
-      <h3>Accuracy on the frozen benchmark</h3>
-      <p class="muted">Higher is better · same prompts, temperature 0, cache bypassed.</p>
+      <span class="pill blue">accuracy on the benchmark</span>
+      <h3>What each policy scores</h3>
       <div class="bar-list">
-        <div class="bar-row"><span class="bar-label">small 0.5B</span><div class="bar-track"><div class="bar-fill" style="width:24.5%"></div></div><b>24.5%</b></div>
-        <div class="bar-row"><span class="bar-label">medium 3B</span><div class="bar-track"><div class="bar-fill" style="width:61%"></div></div><b>61.0%</b></div>
-        <div class="bar-row"><span class="bar-label">rules router</span><div class="bar-track"><div class="bar-fill" style="width:69.5%"></div></div><b>69.5%</b></div>
+        <div class="bar-row"><span class="bar-label">small 0.5B</span><div class="bar-track"><div class="bar-fill violet" style="width:24.5%"></div></div><b>24.5%</b></div>
+        <div class="bar-row"><span class="bar-label">medium 3B</span><div class="bar-track"><div class="bar-fill pink" style="width:61%"></div></div><b>61.0%</b></div>
+        <div class="bar-row"><span class="bar-label">rules router</span><div class="bar-track"><div class="bar-fill orange" style="width:69.5%"></div></div><b>69.5%</b></div>
         <div class="bar-row"><span class="bar-label">strong 14B</span><div class="bar-track"><div class="bar-fill" style="width:70.5%"></div></div><b>70.5%</b></div>
-        <div class="bar-row"><span class="bar-label"><b style="color:#d9e9ff">Grounded Auto</b></span><div class="bar-track"><div class="bar-fill" style="width:78.5%"></div></div><b class="good">78.5%</b></div>
+        <div class="bar-row"><span class="bar-label">Grounded Auto</span><div class="bar-track"><div class="bar-fill lime" style="width:78.5%"></div></div><b class="good">78.5%</b></div>
       </div>
     </div>
-    <div class="card">
-      <h3>What actually moved the needle</h3>
-      <div class="table-wrap"><table><thead><tr><th>Workflow</th><th>Before</th><th>After</th></tr></thead><tbody>
-        <tr><td>Math subset</td><td>35%</td><td class="good">82.5%</td></tr>
-        <tr><td>Code tracing</td><td>50%</td><td class="good">100%</td></tr>
-        <tr><td>Full benchmark</td><td>70.5%</td><td class="good">78.5%</td></tr>
-        <tr><td>RAG citations</td><td>—</td><td class="good">12/12</td></tr>
-      </tbody></table></div>
-      <p class="footer-note">More synthetic router data did not improve held-out accuracy. The real gains came from verified execution and grounded routing.</p>
+    <div class="card" style="background:#fff7da">
+      <span class="pill pink">what actually helped</span>
+      <h3>Verification beats guessing.</h3>
+      <table class="result-table"><tbody>
+        <tr><td>Math subset</td><td>35% → <span class="good">82.5%</span></td></tr>
+        <tr><td>Code tracing</td><td>50% → <span class="good">100%</span></td></tr>
+        <tr><td>Full benchmark</td><td>70.5% → <span class="good">78.5%</span></td></tr>
+        <tr><td>RAG citations</td><td><span class="good">12 / 12</span></td></tr>
+      </tbody></table>
+      <p style="margin-top:17px">More synthetic router data did not improve held-out accuracy. The gains came from verified execution and grounded routing.</p>
     </div>
   </div>
-  <blockquote class="quote">Honest engineering includes negative results: learned routers, confidence cascades and a newer Qwen3 candidate were all evaluated and kept optional rather than forced into the default path.</blockquote>
+  <div class="callout">Negative results are part of the work: learned routers, confidence cascades and a Qwen3 candidate were evaluated, reported honestly and kept optional.</div>
 </section>
 
-<section id="architecture" class="reveal">
-  <div class="eyebrow">System design</div>
-  <h2>One gateway. Multiple reasoning paths.</h2>
+<section id="map" class="reveal">
+  <div class="kicker">How it works</div>
+  <h2>One gateway,<br>many reasoning paths.</h2>
   <div class="arch">
     <div class="arch-row">
-      <div class="arch-node"><b>Client</b>OpenAI API · chat UI</div><div class="arch-arrow">→</div>
-      <div class="arch-node"><b>Gateway :8000</b>auth · cache · rate limits · retries · SSE · metrics</div><div class="arch-arrow">→</div>
-      <div class="arch-node"><b>Vulkan / ROCm</b>Qwen2.5 0.5B · 3B · 14B</div>
+      <div class="arch-node blue"><b>Client</b>OpenAI API · browser chat UI</div><div class="arch-arrow">→</div>
+      <div class="arch-node orange"><b>Gateway :8000</b>auth · cache · rate limits · retries · SSE · metrics</div><div class="arch-arrow">→</div>
+      <div class="arch-node lime"><b>Vulkan / ROCm</b>Qwen2.5 0.5B · 3B · 14B on AMD Radeon</div>
     </div>
     <div class="arch-detail">
       <div class="arch-box"><b>Grounded Auto</b><br>task classifier → verified math → safe Python → strong fallback</div>
@@ -114,41 +124,41 @@ footer{max-width:1160px;margin:auto;padding:28px 24px;display:flex;justify-conte
       <div class="arch-box"><b>Agent team</b><br>planner → workers → reviewer · contracts · SQLite memory · safe tools</div>
     </div>
   </div>
-  <div class="grid g3" style="margin-top:18px">
-    <div class="card"><div class="icon green">∑</div><h3>Verified math</h3><p>Model writes safe Python → restricted interpreter runs it → only a verified printed result is returned.</p></div>
-    <div class="card"><div class="icon violet">⌘</div><h3>Verified code tracing</h3><p>Extracts fenced code and executes it in a restricted interpreter. 20/20 on synthetic code tests.</p></div>
-    <div class="card"><div class="icon">◈</div><h3>Quality-first</h3><p>Always-strong default; optional rules and learned routers. Strong-only mode uses larger context.</p></div>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card" style="background:#e7ffcf"><span class="pill lime">execute, then answer</span><h3>Verified math</h3><p>Model writes safe Python → restricted interpreter runs it → only a verified printed result is returned.</p></div>
+    <div class="card" style="background:#e5e9ff"><span class="pill blue">safe interpreter</span><h3>Verified code tracing</h3><p>Extracts fenced code and runs it in a restricted interpreter. 20/20 on synthetic code tests.</p></div>
+    <div class="card" style="background:#ffe3ef"><span class="pill pink">quality-first</span><h3>Strong by default</h3><p>Always-strong default; optional rules and learned routers. Strong-only mode uses larger context.</p></div>
   </div>
 </section>
 
-<section id="features" class="reveal">
-  <div class="eyebrow">Built, not just promised</div>
-  <h2>Portfolio depth with real measurements.</h2>
+<section id="built" class="reveal">
+  <div class="kicker">What is built</div>
+  <h2>Depth beyond a chat box.</h2>
   <div class="grid g3">
-    <div class="card"><div class="icon">⇄</div><h3>Routing &amp; resilience</h3><p>Rule-based, learned and confidence-gated routers; retries, timeout fallback, cache, token-bucket rate limits and bounded concurrency.</p></div>
-    <div class="card"><div class="icon green">▦</div><h3>Evaluation harness</h3><p>200 synthetic prompts, 500 realistic dev examples, 200 frozen public benchmark items, deterministic graders and bootstrap intervals.</p></div>
-    <div class="card"><div class="icon violet">◎</div><h3>RAG knowledge</h3><p>Local BM25 retriever with citation auditing; no external vector database needed.</p></div>
-    <div class="card"><div class="icon">✦</div><h3>Agent team</h3><p>Pydantic contracts, planner→workers→reviewer, bounded retries, SQLite logs and approved-run memory.</p></div>
-    <div class="card"><div class="icon green">⚙</div><h3>Real GPU engineering</h3><p>Fixed a ROCm/HIP crash from COMGR temp-directory permissions; dual ROCm and Vulkan serving on one 16 GB Radeon.</p></div>
-    <div class="card"><div class="icon violet">☁</div><h3>Portfolio-safe deployment</h3><p>Static GitHub Pages showcase plus a local streaming chat UI at /demo. No always-on PC exposed to the internet.</p></div>
+    <div class="card"><span class="pill blue">system</span><h3>Routing &amp; resilience</h3><p>Rule-based, learned and confidence-gated routers; retries, timeout fallback, exact cache, token-bucket rate limits and bounded concurrency.</p></div>
+    <div class="card" style="background:#fff2bf"><span class="pill orange">evidence</span><h3>Evaluation harness</h3><p>200 synthetic prompts, 500 realistic dev examples, 200 frozen public benchmark items, deterministic graders and bootstrap intervals.</p></div>
+    <div class="card" style="background:#e5e9ff"><span class="pill blue">knowledge</span><h3>RAG with citations</h3><p>Local BM25 retriever, top-3 evidence and citation auditing. No external vector database needed.</p></div>
+    <div class="card" style="background:#ffe3ef"><span class="pill pink">teamwork</span><h3>Agent team</h3><p>Pydantic contracts, planner→workers→reviewer, bounded retries, SQLite logs and approved-run memory.</p></div>
+    <div class="card" style="background:#e7ffcf"><span class="pill lime">hardware</span><h3>Real GPU engineering</h3><p>Fixed a ROCm/HIP crash from COMGR temp-directory permissions; dual ROCm and Vulkan serving on one 16 GB Radeon.</p></div>
+    <div class="card"><span class="pill blue">deployment</span><h3>Portfolio-safe delivery</h3><p>Static GitHub Pages showcase plus a local streaming chat UI at /demo. No always-on PC exposed to the internet.</p></div>
   </div>
 </section>
 
 <section id="story" class="reveal">
-  <div class="eyebrow">What I learned</div>
-  <h2>Engineering judgment over feature count.</h2>
+  <div class="kicker">The engineering story</div>
+  <h2>Judgment over feature count.</h2>
   <div class="timeline">
-    <div class="step"><div class="n">01 / DIAGNOSIS</div><h3>Fixed a native ROCm/HIP crash.</h3><p>Traced an access violation to AMD COMGR failing to create compiler temp directories; fixed it with a writable temp path and ROCm 10.2 / PyTorch 2.15 wheels.</p></div>
-    <div class="step"><div class="n">02 / MEASUREMENT</div><h3>Tested the assumptions.</h3><p>More synthetic router data did not improve best held-out accuracy. Confidence cascades improved with realistic calibration but did not beat always-strong.</p></div>
-    <div class="step"><div class="n">03 / BUILD</div><h3>Built where the gain was real.</h3><p>Verified math lifted the math subset from 35% to 82.5%; Grounded Auto lifted the full benchmark from 70.5% to 78.5%.</p></div>
-    <div class="step"><div class="n">04 / HONESTY</div><h3>Published negative results.</h3><p>Reports cover router v2/v3/v4, realistic benchmarks, failed cascade calibration, model comparison and limitations.</p></div>
+    <div class="step"><span class="num">diagnosis</span><h3>Fixed a native ROCm/HIP crash.</h3><p>Traced an access violation to AMD COMGR failing to create compiler temp directories; fixed it with a writable temp path and ROCm 10.2 / PyTorch 2.15 wheels.</p></div>
+    <div class="step"><span class="num">measurement</span><h3>Tested the assumptions.</h3><p>More synthetic router data did not improve best held-out accuracy. Confidence cascades improved with realistic calibration but did not beat always-strong.</p></div>
+    <div class="step"><span class="num">build</span><h3>Built where the gain was real.</h3><p>Verified math lifted the math subset from 35% to 82.5%; Grounded Auto lifted the full benchmark from 70.5% to 78.5%.</p></div>
+    <div class="step"><span class="num">publish</span><h3>Published negative results.</h3><p>Reports cover router v2/v3/v4, realistic benchmarks, failed cascade calibration, model comparison and limitations.</p></div>
   </div>
 </section>
 
 <section class="reveal">
-  <div class="eyebrow">Run it locally</div>
+  <div class="kicker">Run it locally</div>
   <h2>The public page is static.<br>The real demo runs on your machine.</h2>
-  <p class="lead">No always-on PC is needed for this portfolio site. Start the strong-only stack when you want to use the interactive browser chat.</p>
+  <p class="lead">No always-on PC is needed for this portfolio site. Start the strong-only stack when you want the interactive browser chat.</p>
   <div class="terminal">
     <div class="terminal-top"><span>PowerShell · project root</span><button class="copy" id="copyBtn" type="button">Copy commands</button></div>
     <pre id="cmds"><span class="c"># start quality-first strong-only mode</span>
@@ -160,15 +170,15 @@ http://127.0.0.1:8000/demo
 <span class="c"># grounded quality workflow</span>
 .venv/Scripts/python.exe scripts/grounded_auto.py "What is 17 + 25? Return only the number."</pre>
   </div>
-  <p class="footer-note">Stop with <code>scripts/stop_strong_only_product.ps1</code>. The three-tier Vulkan mode remains available with <code>scripts/start_vulkan_product.ps1</code>.</p>
+  <p class="muted" style="margin-top:15px">Stop with <code>scripts/stop_strong_only_product.ps1</code>. The three-tier Vulkan mode remains available with <code>scripts/start_vulkan_product.ps1</code>.</p>
 </section>
 </main>
-<footer><div>LLM Inference Gateway · portfolio project · <a href="https://pmipheta.github.io/llm-inference-gateway/">public site</a></div><div><a href="https://github.com/pmipheta/llm-inference-gateway">GitHub</a> · <a href="https://github.com/pmipheta/llm-inference-gateway/blob/main/reports/real_bench/README.md">Benchmark report</a> · <a href="https://github.com/pmipheta/llm-inference-gateway/blob/main/docs/GROUNDED_AUTO.md">Grounded Auto</a></div></footer>
+<footer><div>LLM Inference Gateway · portfolio project</div><div><a href="https://github.com/pmipheta/llm-inference-gateway">GitHub</a><a href="https://github.com/pmipheta/llm-inference-gateway/blob/main/reports/real_bench/README.md">Benchmark report</a><a href="https://github.com/pmipheta/llm-inference-gateway/blob/main/docs/GROUNDED_AUTO.md">Grounded Auto</a></div></footer>
 <script>
 (function(){
   const els=document.querySelectorAll('.reveal');
-  if('IntersectionObserver' in window){ const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');obs.unobserve(e.target);}});},{threshold:.12}); els.forEach(el=>obs.observe(el)); } else { els.forEach(el=>el.classList.add('show')); }
-  const btn=document.getElementById('copyBtn'); if(btn){ btn.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(document.getElementById('cmds').innerText); btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent='Copy commands',1600); }catch(_){ btn.textContent='Copy failed'; } }); }
+  if('IntersectionObserver' in window){ const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');obs.unobserve(e.target);}});},{threshold:.08}); els.forEach(el=>obs.observe(el)); } else { els.forEach(el=>el.classList.add('show')); }
+  const btn=document.getElementById('copyBtn'); if(btn){ btn.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(document.getElementById('cmds').innerText); btn.textContent='Copied'; setTimeout(()=>btn.textContent='Copy commands',1600); }catch(_){ btn.textContent='Copy failed'; } }); }
 })();
 </script>
 </body>
