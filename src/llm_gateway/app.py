@@ -13,7 +13,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 
 from . import __version__
 from .config import GatewayConfig, load_gateway_config
@@ -108,9 +108,14 @@ def create_app(
             "name": "llm-inference-gateway",
             "version": __version__,
             "docs": "/docs",
+            "demo": "/demo",
             "health": "/health",
             "chat_completions": "/v1/chat/completions",
         }
+
+    @app.get("/demo", include_in_schema=False)
+    async def demo_page() -> FileResponse:
+        return FileResponse(Path(__file__).resolve().parent / "static" / "demo.html", media_type="text/html")
 
     @app.get("/health")
     async def health() -> dict:

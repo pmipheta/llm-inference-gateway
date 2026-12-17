@@ -1,6 +1,8 @@
 # LLM Inference Gateway
 
-[![CI](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml)
+[![CI](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml) · [Portfolio site](https://pmipheta.github.io/llm-inference-gateway/)
+
+**Portfolio deployment:** the public GitHub Pages site is a static showcase and does not require your PC to be online. The interactive chat UI is served locally at http://127.0.0.1:8000/demo while the strong-only stack is running.
 
 A production-minded, portfolio-ready **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
 
@@ -332,7 +334,7 @@ For a GPU run use a separate run directory (for example reports/amd_rocm_gpu) an
 ## 7. Testing
 
 ```powershell
-python -m pytest -q                 # 94 deterministic unit/contract tests, no GPU or network required
+python -m pytest -q                 # 95 deterministic unit/contract tests, no GPU or network required
 python -m ruff check src tests
 ```
 

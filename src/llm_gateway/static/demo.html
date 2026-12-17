@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Inference Gateway — Local Demo</title>
+<style>
+:root{--bg:#0b1020;--panel:#11182e;--panel2:#17213d;--ink:#e8eefc;--muted:#96a3c4;--accent:#58a6ff;--accent2:#38d39f;--line:#253253;--danger:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,-apple-system,sans-serif;background:radial-gradient(900px 500px at 80% 0%,#1b2c55 0%,transparent 60%),var(--bg);color:var(--ink);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 32px;border-bottom:1px solid var(--line);background:rgba(11,16,32,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.brand{font-weight:700;letter-spacing:.2px;font-size:19px}.brand span{color:var(--accent)}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}nav a:hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);background:var(--panel)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}.dot.bad{background:var(--danger);box-shadow:none}
+main{max-width:1080px;margin:0 auto;padding:30px 20px 50px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px}
+.hero{grid-column:1/-1;padding:28px 30px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,rgba(40,72,135,.55),rgba(17,24,46,.86))}
+.hero h1{margin:0 0 8px;font-size:30px}.hero p{margin:0;color:#c2cee9;line-height:1.55;max-width:820px}.hero .chips{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:5px 10px;border-radius:999px;background:rgba(88,166,255,.13);border:1px solid rgba(88,166,255,.28);color:#c9e3ff;font-size:12px}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:610px}
+.toolbar{display:flex;gap:10px;align-items:center;padding:13px 15px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+select,textarea,input,button{font:inherit}select,input[type=password]{background:#0d1428;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px}
+.toolbar .spacer{flex:1}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer}.ghost:hover{color:var(--ink);border-color:#48629a}
+#messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:86%;padding:12px 15px;border-radius:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.msg.user{align-self:flex-end;background:#254b89;border:1px solid #3b6dbb}.msg.assistant{align-self:flex-start;background:#131c35;border:1px solid var(--line)}
+.msg.error{align-self:flex-start;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.45);color:#ffd3d3}
+.meta{margin-top:8px;font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}.meta b{color:#a9c7f5;font-weight:500}
+.composer{border-top:1px solid var(--line);padding:13px;background:#0e1529;display:flex;gap:10px;align-items:flex-end}.composer textarea{flex:1;min-height:52px;max-height:150px;resize:vertical;background:#0d1428;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px}
+.composer button{background:linear-gradient(135deg,#3f8cff,#2ac9a3);color:#071120;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}.composer button:disabled{opacity:.55;cursor:wait}
+aside{display:flex;flex-direction:column;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.card h2{font-size:14px;margin:0 0 10px;letter-spacing:.3px}.card p,.card li{color:var(--muted);font-size:13px;line-height:1.55}.card ul{padding-left:18px;margin:0}.suggest{display:flex;flex-direction:column;gap:8px}.suggest button{text-align:left;background:#0e172e;color:#cddaf5;border:1px solid var(--line);border-radius:10px;padding:10px 11px;cursor:pointer;font-size:13px;line-height:1.4}.suggest button:hover{border-color:#4e72b3}
+.small{font-size:12px;color:var(--muted)}details{margin-top:8px}summary{cursor:pointer;color:var(--muted);font-size:12px}details input{width:100%;margin-top:8px}
+@media(max-width:860px){main{grid-template-columns:1fr}aside{order:3}.hero{order:-1}header{padding:16px}.brand{font-size:16px}nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">LLM <span>Inference</span> Gateway <span class="pill" id="status" style="margin-left:10px"><span class="dot"></span><span id="statusText">checking…</span></span></div>
+  <nav><a href="https://github.com/pmipheta/llm-inference-gateway" target="_blank" rel="noreferrer">GitHub</a><a href="/docs" target="_blank">API Docs</a><a href="/health" target="_blank">Health</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>Local LLM gateway. Real GPU serving.</h1>
+    <p>One OpenAI-compatible API in front of a tiered Qwen2.5 stack on an AMD Radeon RX 9060 XT. Quality-first defaults to the 14B model, with optional routing, caching, rate limiting, verified math/code tools, RAG and evaluation reports.</p>
+    <div class="chips"><span class="chip">Qwen2.5-14B · Q5_K_M</span><span class="chip">OpenAI-compatible</span><span class="chip">Streaming SSE</span><span class="chip">94 tests</span><span class="chip">AMD ROCm + Vulkan</span></div>
+  </section>
+  <section class="chat" aria-label="Chat demo">
+    <div class="toolbar">
+      <label for="model" class="small">Model</label>
+      <select id="model" aria-label="Model"><option value="auto">auto — quality-first</option><option value="strong">strong — Qwen2.5 14B</option></select>
+      <span class="spacer"></span>
+      <button class="ghost" id="clear" type="button">Clear chat</button>
+    </div>
+    <div id="messages" aria-live="polite">
+      <div class="msg assistant">Ask me anything. This page talks to your locally running gateway on port 8000. For a quick check, try a math problem, a code trace, or a question about your uploaded knowledge base.
+<div class="meta">No data leaves this machine · temperature 0 · streaming enabled</div></div>
+    </div>
+    <form class="composer" id="form">
+      <textarea id="prompt" rows="2" placeholder="Ask a question…" aria-label="Question" required></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+  </section>
+  <aside>
+    <div class="card"><h2>TRY A PROMPT</h2><div class="suggest">
+      <button type="button" data-p="What is 17 + 25? Return only the number.">What is 17 + 25?</button>
+      <button type="button" data-p="What does this Python code print? Reply with only the printed result.&#10;&#10;```python&#10;print(sum(x * x for x in range(1, 6)))&#10;```">Trace this Python code</button>
+      <button type="button" data-p="What is the process by which plants convert light energy into chemical energy? Answer briefly.">Explain photosynthesis</button>
+    </div></div>
+    <div class="card"><h2>HOW IT WORKS</h2><ul><li><b>POST /v1/chat/completions</b> accepts OpenAI-style messages.</li><li>Responses stream token by token with gateway metadata.</li><li>Exact cache, rate limits and metrics are handled by the gateway.</li></ul></div>
+    <div class="card"><h2>PORTFOLIO</h2><p>Source, architecture notes, real GPU benchmarks and evaluation reports live on GitHub.</p><p><a href="https://github.com/pmipheta/llm-inference-gateway" target="_blank" rel="noreferrer" style="color:#8fc2ff">github.com/pmipheta/llm-inference-gateway</a></p></div>
+    <div class="card"><details><summary>Optional API key</summary><input id="apiKey" type="password" placeholder="Only needed if auth is enabled" autocomplete="off"></details><p class="small" style="margin-top:10px">This demo uses your localhost gateway. Do not expose it to the internet without authentication and HTTPS.</p></div>
+  </aside>
+</main>
+<script>
+(function(){
+  const messagesEl=document.getElementById('messages'), form=document.getElementById('form'), promptEl=document.getElementById('prompt'), sendBtn=document.getElementById('send'), modelEl=document.getElementById('model'), statusEl=document.getElementById('status'), statusText=document.getElementById('statusText'), apiKeyEl=document.getElementById('apiKey');
+  let history=[];
+  function addMessage(role,text){ const div=document.createElement('div'); div.className='msg '+role; div.textContent=text; messagesEl.appendChild(div); messagesEl.scrollTop=messagesEl.scrollHeight; return div; }
+  function setStatus(ok,text){ statusEl.querySelector('.dot').className='dot'+(ok?'':' bad'); statusText.textContent=text; }
+  fetch('/health').then(r=>r.json()).then(h=>setStatus(true,'gateway online · '+h.default_policy)).catch(()=>setStatus(false,'gateway offline'));
+  fetch('/v1/models').then(r=>{ if(!r.ok) throw new Error(); return r.json(); }).then(d=>{ const ids=d.data.map(x=>x.id); modelEl.innerHTML=''; const labels={auto:'auto — quality-first',strong:'strong — Qwen2.5 14B',small:'small — Qwen2.5 0.5B',medium:'medium — Qwen2.5 3B','route:rules':'route:rules — cheap rules'}; ids.filter(id=>['auto','strong','small','medium','route:rules'].includes(id)).forEach(id=>{ const o=document.createElement('option'); o.value=id; o.textContent=labels[id]||id; modelEl.appendChild(o); }); }).catch(()=>{});
+  document.querySelectorAll('.suggest button').forEach(b=>b.addEventListener('click',()=>{ promptEl.value=b.dataset.p; promptEl.focus(); }));
+  document.getElementById('clear').addEventListener('click',()=>{ history=[]; messagesEl.innerHTML='<div class="msg assistant">Chat cleared. What would you like to ask?<div class="meta">Local · private · streaming</div></div>'; });
+  async function streamReply(){
+    const prompt=promptEl.value.trim(); if(!prompt||sendBtn.disabled) return;
+    promptEl.value=''; addMessage('user',prompt); history.push({role:'user',content:prompt});
+    const assistant=document.createElement('div'); assistant.className='msg assistant'; assistant.textContent='…'; messagesEl.appendChild(assistant); messagesEl.scrollTop=messagesEl.scrollHeight;
+    const meta=document.createElement('div'); meta.className='meta'; assistant.appendChild(meta);
+    sendBtn.disabled=true;
+    const headers={'Content-Type':'application/json'}; if(apiKeyEl && apiKeyEl.value.trim()) headers.Authorization='Bearer '+apiKeyEl.value.trim();
+    try{
+      const response=await fetch('/v1/chat/completions',{method:'POST',headers,body:JSON.stringify({model:modelEl.value,messages:history,temperature:0,max_tokens:512,stream:true})});
+      if(!response.ok){ let msg='HTTP '+response.status; try{const e=await response.json(); msg+=' — '+(e.error&&e.error.message||JSON.stringify(e));}catch(_){} throw new Error(msg); }
+      const reader=response.body.getReader(), decoder=new TextDecoder(); let buffer='', text='', gw=null;
+      while(true){ const part=await reader.read(); if(part.done) break; buffer+=decoder.decode(part.value,{stream:true}); let lines=buffer.split('\n'); buffer=lines.pop(); for(const line of lines){ if(!line.startsWith('data: ')) continue; const data=line.slice(6).trim(); if(data==='[DONE]') continue; try{ const chunk=JSON.parse(data); if(chunk.error) throw new Error(chunk.error.message||'stream error'); const choice=chunk.choices&&chunk.choices[0]; if(choice&&choice.delta&&choice.delta.content){ text+=choice.delta.content; assistant.firstChild.textContent=text; messagesEl.scrollTop=messagesEl.scrollHeight; } if(chunk.gateway) gw=chunk.gateway; }catch(e){ if(e.message&&e.message!=='stream error') continue; throw e; } } }
+      if(!text) assistant.firstChild.textContent='(empty response)';
+      meta.textContent=(gw?('tier '+gw.tier+' · '+(gw.actual_model||'')+' · cache '+gw.cache+' · '+(gw.backend_latency_ms||0).toFixed(0)+' ms'):'local gateway');
+      history.push({role:'assistant',content:text});
+    }catch(err){ assistant.className='msg error'; assistant.textContent='Error: '+err.message; meta.textContent=''; }
+    sendBtn.disabled=false; promptEl.focus();
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();streamReply();});
+  promptEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();streamReply();}});
+})();
+</script>
+</body>
+</html>

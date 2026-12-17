@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Inference Gateway — Portfolio</title>
+<meta name="description" content="A quality-first local LLM inference gateway on an AMD Radeon RX 9060 XT: routing, evaluation, verified tools, RAG and agent team.">
+<style>
+:root{--bg:#0b1020;--panel:#11182e;--panel2:#17213d;--ink:#e8eefc;--muted:#96a3c4;--accent:#58a6ff;--accent2:#38d39f;--line:#253253}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Segoe UI,system-ui,-apple-system,sans-serif;background:radial-gradient(1000px 600px at 85% -5%,#1d3668 0%,transparent 65%),var(--bg);color:var(--ink);line-height:1.6}
+a{color:#8fc2ff}header{display:flex;justify-content:space-between;align-items:center;padding:18px 32px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,16,32,.82);backdrop-filter:blur(12px);z-index:5}
+.brand{font-weight:700;font-size:18px}.brand span{color:var(--accent)}nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-size:14px}nav a:hover{color:var(--ink)}
+main{max-width:1120px;margin:auto;padding:0 22px 70px}section{padding:56px 0;border-bottom:1px solid rgba(37,50,83,.7)}h1{font-size:48px;line-height:1.1;letter-spacing:-1.3px;margin:20px 0 18px}h2{font-size:27px;letter-spacing:-.5px;margin:0 0 18px}h3{font-size:17px;margin:0 0 8px}.lead{font-size:18px;color:#c4d1ec;max-width:800px}.eyebrow{color:var(--accent2);font-weight:700;letter-spacing:1.5px;font-size:12px;text-transform:uppercase}.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;padding:11px 17px;border-radius:11px;text-decoration:none;font-weight:650;border:1px solid var(--line)}.btn.primary{background:linear-gradient(135deg,#3f8cff,#2ac9a3);color:#061122;border:0}.btn:hover{filter:brightness(1.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.chip{border:1px solid rgba(88,166,255,.28);background:rgba(88,166,255,.1);color:#c9e3ff;border-radius:999px;padding:5px 11px;font-size:12px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.card p{color:var(--muted);margin:6px 0 0;font-size:14px}.metric{font-size:29px;font-weight:750;letter-spacing:-.6px;color:#d9e9ff}.metric small{font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.4px;text-transform:uppercase}td:not(:first-child),th:not(:first-child){text-align:right}.highlight{color:#7ff0c8;font-weight:700}.muted{color:var(--muted)}
+.arch{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:18px}.row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.node{flex:1;min-width:140px;text-align:center;background:#0e172e;border:1px solid #30456f;border-radius:12px;padding:14px 10px;font-size:13px}.node b{display:block;color:#d9e9ff}.arrow{align-self:center;color:var(--accent);font-size:22px}.routegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.route{background:#0e172e;border:1px solid var(--line);border-radius:11px;padding:12px;font-size:13px}.route b{color:#c8dcff}
+.timeline{border-left:2px solid var(--line);padding-left:20px;margin-top:16px}.step{margin-bottom:18px}.step b{color:#d9e9ff}.step p{margin:3px 0 0;color:var(--muted);font-size:14px}
+footer{max-width:1120px;margin:auto;padding:26px 22px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.note{font-size:12px;color:var(--muted);margin-top:12px}code{background:#0c1428;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:#cfe0ff;font-size:12px}pre{background:#0b1327;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:13px;color:#d6e3ff}blockquote{border-left:3px solid var(--accent);margin:18px 0;padding:4px 18px;color:#c4d1ec}
+@media(max-width:850px){h1{font-size:36px}.g3,.g4,.routegrid{grid-template-columns:1fr 1fr}nav{display:none}header{padding:15px 20px}}@media(max-width:560px){.g3,.g4,.routegrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">LLM <span>Inference</span> Gateway</div><nav><a href="#results">Results</a><a href="#architecture">Architecture</a><a href="#quickstart">Quick start</a><a href="https://github.com/pmipheta/llm-inference-gateway">GitHub ↗</a></nav></header>
+<main>
+<section>
+  <div class="eyebrow">Portfolio project · Windows · AMD Radeon</div>
+  <h1>A quality-first LLM gateway<br>built around real GPU evidence.</h1>
+  <p class="lead">An OpenAI-compatible gateway with tiered Qwen2.5 serving on an AMD Radeon RX 9060 XT: routing, caching, rate limits, streaming metrics, deterministic evaluation, verified tools, RAG, and a planner→worker→reviewer agent team.</p>
+  <div class="chips"><span class="chip">AMD RX 9060 XT 16 GB</span><span class="chip">ROCm + Vulkan</span><span class="chip">Qwen2.5-14B Q5_K_M</span><span class="chip">94 tests</span><span class="chip">GitHub Actions green</span></div>
+  <div class="buttons"><a class="btn primary" href="https://github.com/pmipheta/llm-inference-gateway">View source on GitHub</a><a class="btn" href="https://github.com/pmipheta/llm-inference-gateway/blob/main/docs/GROUNDED_AUTO.md">Read architecture notes</a></div>
+  <p class="note">This is a static portfolio page. The interactive chat UI is served locally at <code>http://127.0.0.1:8000/demo</code> when the project is running — your PC is not exposed publicly.</p>
+</section>
+
+<section id="results">
+  <div class="eyebrow">Evidence over claims</div>
+  <h2>Measured results on a frozen realistic benchmark</h2>
+  <p class="lead">200 questions from public datasets — GSM8K math, SQuAD v2, MMLU, Banking77 and HumanEval code execution tests — were never used for training or threshold selection.</p>
+  <div class="grid g4" style="margin-top:24px">
+    <div class="card"><div class="metric">70.5%</div><p>Always-strong 14B baseline</p></div>
+    <div class="card"><div class="metric highlight">78.5%</div><p>Grounded Auto quality mode</p></div>
+    <div class="card"><div class="metric highlight">82.5%</div><p>Verified math vs 35% baseline</p></div>
+    <div class="card"><div class="metric">94</div><p>Automated tests passing</p></div>
+  </div>
+  <table>
+    <thead><tr><th>Policy</th><th>Accuracy</th><th>Avg backend latency</th></tr></thead>
+    <tbody>
+      <tr><td>small 0.5B</td><td>24.5%</td><td>173 ms</td></tr>
+      <tr><td>medium 3B</td><td>61.0%</td><td>266 ms</td></tr>
+      <tr><td>strong 14B</td><td>70.5%</td><td>990 ms</td></tr>
+      <tr><td>rules router</td><td>69.5%</td><td>872 ms</td></tr>
+      <tr><td>learned routers</td><td>55.5–70.0%</td><td>877–947 ms</td></tr>
+      <tr><td><b>Grounded Auto (verified math + fallback)</b></td><td class="highlight"><b>78.5%</b></td><td>—</td></tr>
+    </tbody>
+  </table>
+  <blockquote>Honest finding: routers trained on synthetic prompts did not generalize to public tasks. The quality-first default became always-strong; the real gain came from verified tools and grounded routing.</blockquote>
+</section>
+
+<section id="architecture">
+  <div class="eyebrow">System design</div>
+  <h2>One gateway, multiple serving and reasoning paths</h2>
+  <div class="arch">
+    <div class="row"><div class="node"><b>Client</b>OpenAI API · chat UI</div><div class="arrow">→</div><div class="node"><b>Gateway :8000</b>auth · cache · rate limits · retries · metrics · SSE</div><div class="arrow">→</div><div class="node"><b>Vulkan / ROCm</b>Qwen2.5 0.5B · 3B · 14B</div></div>
+    <div class="routegrid">
+      <div class="route"><b>Grounded Auto</b><br>task-family classifier → verified math → python interpreter → fallback always-strong</div>
+      <div class="route"><b>RAG knowledge</b><br>BM25 over 93 Wikipedia extracts → top-3 evidence → [doc-id] citations</div>
+      <div class="route"><b>Agent team</b><br>planner → workers → independent reviewer · contracts · SQLite logs/memory</div>
+      <div class="route"><b>Evaluation</b><br>frozen public benchmark · deterministic graders · HumanEval execution tests · load tester</div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Verified math</h3><p>Model writes safe Python → restricted interpreter executes → only verified printed result returned.</p></div>
+    <div class="card"><h3>Verified code tracing</h3><p>Extracts the fenced snippet and runs it in a restricted interpreter. 20/20 on synthetic code tests.</p></div>
+    <div class="card"><h3>Quality-first</h3><p>Always-strong default; optional rules and learned routers. No synthetic-router hype.</p></div>
+  </div>
+</section>
+
+<section id="quickstart">
+  <div class="eyebrow">Run it locally</div>
+  <h2>No always-on PC required for this page</h2>
+  <p class="lead">The public showcase is static on GitHub Pages. The real chat UI and API run on your machine only while the stack is started.</p>
+  <pre><code>cd C:\Users\computer\Documents\deepseek-harness\default-workspace\llm-inference-gateway
+powershell -ExecutionPolicy Bypass -File scripts\start_strong_only_product.ps1
+
+# browser chat UI
+http://127.0.0.1:8000/demo
+
+# grounded quality workflow
+.venv\Scripts\python.exe scripts\grounded_auto.py "What is 17 + 25? Return only the number."</code></pre>
+  <p class="muted">Stop with <code>scripts\stop_strong_only_product.ps1</code>. The three-tier Vulkan mode remains available with <code>scripts\start_vulkan_product.ps1</code>.</p>
+</section>
+
+<section>
+  <div class="eyebrow">What I learned</div>
+  <h2>Engineering judgment, not just features</h2>
+  <div class="timeline">
+    <div class="step"><b>Fixed a native ROCm/HIP crash.</b><p>Traced an access violation to AMD COMGR failing to create compiler temp directories, then fixed it with a writable temp path and current ROCm 10.2 / PyTorch 2.15 wheels.</p></div>
+    <div class="step"><b>Measured instead of assuming.</b><p>More synthetic training data did not improve the best held-out accuracy. Confidence cascades improved after realistic calibration but did not beat always-strong.</p></div>
+    <div class="step"><b>Built where the gain was real.</b><p>Verified math lifted the math subset from 35% to 82.5%. Grounded Auto lifted the full benchmark from 70.5% to 78.5%.</p></div>
+    <div class="step"><b>Documented negative results.</b><p>Reports include router v2/v3/v4, realistic benchmarks, failed cascade calibration, model comparison and limitations.</p></div>
+  </div>
+</section>
+</main>
+<footer><div>LLM Inference Gateway · portfolio project</div><div><a href="https://github.com/pmipheta/llm-inference-gateway">GitHub</a> · <a href="https://github.com/pmipheta/llm-inference-gateway/blob/main/reports/real_bench/README.md">Benchmark report</a> · <a href="https://github.com/pmipheta/llm-inference-gateway/blob/main/docs/GROUNDED_AUTO.md">Grounded Auto</a></div></footer>
+</body>
+</html>
