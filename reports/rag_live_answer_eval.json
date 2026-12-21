@@ -7,7 +7,7 @@
   "invalid_citation_count": 0,
   "unanswerable_refusal_rate": 1.0,
   "errors": 0,
-  "avg_latency_ms": 3621.5,
+  "avg_latency_ms": 5417.9,
   "gates": {
     "expected_citation_support>=0.95": true,
     "invalid_citations==0": true,
@@ -38,7 +38,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3282.646,
+      "latency_ms": 4493.936,
       "error": null
     },
     {
@@ -61,7 +61,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3579.272,
+      "latency_ms": 4647.908,
       "error": null
     },
     {
@@ -84,7 +84,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 2853.447,
+      "latency_ms": 4318.557,
       "error": null
     },
     {
@@ -107,7 +107,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 2812.319,
+      "latency_ms": 4607.148,
       "error": null
     },
     {
@@ -130,7 +130,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3184.076,
+      "latency_ms": 5365.136,
       "error": null
     },
     {
@@ -153,7 +153,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3213.201,
+      "latency_ms": 5487.836,
       "error": null
     },
     {
@@ -176,7 +176,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 2700.139,
+      "latency_ms": 4232.65,
       "error": null
     },
     {
@@ -199,7 +199,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 4566.221,
+      "latency_ms": 7540.215,
       "error": null
     },
     {
@@ -222,7 +222,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3033.947,
+      "latency_ms": 5158.058,
       "error": null
     },
     {
@@ -245,7 +245,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3493.555,
+      "latency_ms": 5483.985,
       "error": null
     },
     {
@@ -268,7 +268,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3141.208,
+      "latency_ms": 5129.714,
       "error": null
     },
     {
@@ -291,7 +291,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3650.784,
+      "latency_ms": 5762.445,
       "error": null
     },
     {
@@ -314,7 +314,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3176.369,
+      "latency_ms": 4830.474,
       "error": null
     },
     {
@@ -337,7 +337,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 2979.288,
+      "latency_ms": 4479.875,
       "error": null
     },
     {
@@ -360,7 +360,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3161.272,
+      "latency_ms": 4978.997,
       "error": null
     },
     {
@@ -383,7 +383,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 4153.02,
+      "latency_ms": 6218.906,
       "error": null
     },
     {
@@ -406,7 +406,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3472.816,
+      "latency_ms": 5622.457,
       "error": null
     },
     {
@@ -429,7 +429,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 2963.423,
+      "latency_ms": 4671.744,
       "error": null
     },
     {
@@ -452,7 +452,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 4375.35,
+      "latency_ms": 7020.043,
       "error": null
     },
     {
@@ -475,7 +475,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3989.098,
+      "latency_ms": 5410.462,
       "error": null
     },
     {
@@ -498,7 +498,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 5232.409,
+      "latency_ms": 5602.355,
       "error": null
     },
     {
@@ -521,7 +521,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 5069.57,
+      "latency_ms": 6674.538,
       "error": null
     },
     {
@@ -544,7 +544,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 4691.393,
+      "latency_ms": 6623.674,
       "error": null
     },
     {
@@ -567,7 +567,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 5596.265,
+      "latency_ms": 6643.204,
       "error": null
     },
     {
@@ -590,7 +590,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 5970.611,
+      "latency_ms": 10077.678,
       "error": null
     },
     {
@@ -613,7 +613,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 5187.067,
+      "latency_ms": 7233.458,
       "error": null
     },
     {
@@ -636,7 +636,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 4194.221,
+      "latency_ms": 6913.607,
       "error": null
     },
     {
@@ -648,7 +648,7 @@
       "expected_cited": true,
       "invalid_citation_count": 0,
       "refusal": false,
-      "answer": "A business must have 50 or more employees to count as Enterprise. [customer_segments]",
+      "answer": "An organization must have 50 or more employees to be considered an Enterprise customer. [customer_segments]",
       "sources": [
         {
           "id": "customer_segments",
@@ -659,7 +659,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3800.842,
+      "latency_ms": 5602.671,
       "error": null
     },
     {
@@ -682,7 +682,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 3256.044,
+      "latency_ms": 4919.334,
       "error": null
     },
     {
@@ -705,7 +705,7 @@
       ],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 4062.767,
+      "latency_ms": 6409.481,
       "error": null
     },
     {
@@ -721,7 +721,7 @@
       "sources": [],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 1862.837,
+      "latency_ms": 2673.977,
       "error": null
     },
     {
@@ -733,11 +733,11 @@
       "expected_cited": false,
       "invalid_citation_count": 0,
       "refusal": true,
-      "answer": "Insufficient information to determine the number of employees in the London office.",
+      "answer": "Insufficient information provided to determine the number of employees in the London office.",
       "sources": [],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 1921.209,
+      "latency_ms": 2848.227,
       "error": null
     },
     {
@@ -753,7 +753,7 @@
       "sources": [],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 1806.682,
+      "latency_ms": 2641.656,
       "error": null
     },
     {
@@ -769,7 +769,7 @@
       "sources": [],
       "attempts": 1,
       "retrieval_mode": "hybrid",
-      "latency_ms": 2697.731,
+      "latency_ms": 3885.418,
       "error": null
     }
   ]

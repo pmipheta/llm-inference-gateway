@@ -1,5 +1,12 @@
 # LLM Inference Gateway
 
+## Watch the 86-second narrated demo
+
+[![Play the 86-second narrated LLM Inference Gateway demo](site/assets/demo-poster.png)](site/assets/demo.mp4)
+
+*The video walks through the architecture, bounded admission control, slot scaling, sustained mixed load, the Vulkan vs ROCm bake-off, and long-context boundaries. All charts use real measured data from this repo.*
+
+
 [![CI](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml) · [Portfolio site](https://pmipheta.github.io/llm-inference-gateway/)
 
 **New to this project? Start with [PROJECT_GUIDE.md](PROJECT_GUIDE.md)** — a plain-English walkthrough with architecture diagrams, results, commands and a glossary.
