@@ -75,7 +75,7 @@ class FakeClient:
         self.calls = []
     def complete(self, messages, tier, *, max_tokens=512, temperature=0.0):
         self.calls.append((messages, tier))
-        return ModelReply(text="Revenue is total sales before tax [rev].", model="fake", tier=tier, latency_ms=1.0,
+        return ModelReply(text=json.dumps({"answer": "Revenue is total sales before tax [rev].", "citations": ["rev"], "quotes": [{"id": "rev", "quote": "Revenue is total sales before tax."}], "insufficient": False}), model="fake", tier=tier, latency_ms=1.0,
                           usage={"prompt_tokens": 10, "completion_tokens": 5})
 
 

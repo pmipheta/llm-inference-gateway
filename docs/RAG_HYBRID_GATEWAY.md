@@ -33,3 +33,16 @@ Raw: reports/rag_hybrid_retrieval.json. Tests: 1255 passed, ruff clean.
 - Grounded Auto route/abstention alignment with new retrieval mode and docs vocabulary.
 - Docker sandbox integration into Gateway tool registry / Grounded Auto code route.
 - Gateway-specific 3B distillation (routing/tool planning), separate trace set and gate.
+
+
+## Evidence-quote answers + Grounded Auto alignment (follow-up)
+
+Gateway RAG now requires JSON with answer, citations and VERBATIM evidence quotes; every cited id must be retrieved and every quote must be an exact normalized span from that source. Invalid/quoted-repair fails once then returns an honest refusal (answered=false, attempts). Grounded Auto now requires rag_answer.answered before accepting a RAG result; otherwise falls back to strong as before. Tests cover malicious non-verbatim quote evidence.
+
+## Docker sandbox tool integration
+
+Copied hardened DockerCodeSandbox into Gateway (image gateway-sandbox:py312; docker/sandbox/Dockerfile). default_tools registers optional docker_python only if sandbox.available(); otherwise existing safe python_snippet remains and no unsafe fallback appears. The tool runs untrusted code in the same hardened isolation: network none, read-only rootfs, read-only temp CSV mount, UID65534, cap-drop ALL, resource/time/output limits.
+
+## Gateway-specific 3B distillation
+
+Not started yet: it needs a separate Gateway trace set for routing/tool planning and its own held-out evaluation; the AskData SQL student is not silently repurposed here. Gateway phase is complete for retrieval, evidence audit, Grounded Auto alignment and sandbox tooling.
