@@ -139,7 +139,7 @@ def _policy_handler(policies: list[dict[str, str]]):
     return handler
 
 
-def default_tools(policies_path: Path | None = None, knowledge_path: Path | None = None) -> ToolRegistry:
+def default_tools(policies_path: Path | None = None, knowledge_path: Path | None = None, sandbox=None) -> ToolRegistry:
     registry = ToolRegistry()
     registry.register(
         ToolSpec(
@@ -182,6 +182,22 @@ def default_tools(policies_path: Path | None = None, knowledge_path: Path | None
         )
     except FileNotFoundError:
         # RAG tool is optional if the knowledge base snapshot is not present.
+        pass
+    try:
+        if sandbox is None:
+            from .sandbox import DockerCodeSandbox
+            sandbox = DockerCodeSandbox(image="gateway-sandbox:py312")
+        if sandbox.available():
+            registry.register(
+                ToolSpec(
+                    name="docker_python",
+                    description="Run untrusted model-written Python in an isolated Docker sandbox (network none, read-only inputs, CPU/memory/time limits). Use for general Python analysis beyond the tiny deterministic python_snippet.",
+                    parameters={"type": "object", "properties": {"code": {"type": "string"}, "csv": {"type": "string"}}, "required": ["code"]},
+                    handler=lambda args: sandbox.run(str(args.get("code", "")), str(args.get("csv", ""))),
+                )
+            )
+    except Exception:
+        # Sandbox is optional; if Docker/image/availability fails the safe python_snippet remains.
         pass
     return registry
 

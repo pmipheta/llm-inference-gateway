@@ -30,7 +30,7 @@ def test_bm25_retrieval_ranks_relevant_document_and_rag_cites_it():
     ])
     hits = kb.search_documents("How do plants turn light into chemical energy?", 2)
     assert hits[0]["doc_id"] == "doc-photo"
-    fake = FakeClient(["Photosynthesis converts light to chemical energy [doc-photo]."])
+    fake = FakeClient([json.dumps({"answer": "Photosynthesis converts light to chemical energy [doc-photo].", "citations": ["doc-photo"], "quotes": [{"id": "doc-photo", "quote": "Photosynthesis converts light energy into chemical energy in plants."}], "insufficient": False})])
     answer = RagService(client=fake, knowledge_base=kb, top_k=2).answer("How do plants turn light into chemical energy?")
     assert answer.sources[0]["id"] == "doc-photo"
     assert "[doc-photo]" in answer.answer
@@ -87,3 +87,26 @@ def test_task_family_classifier_routes_realistic_dev_prompts():
     for expected, prompt in examples.items():
         family, confidence = classifier.predict(prompt)
         assert family == expected and confidence > 0.5
+
+
+def test_rag_requires_verbatim_quote_and_repairs_or_refuses():
+    from llm_gateway.agents.rag import RagService
+    kb = KnowledgeBase([
+        {"id": "doc-photo", "title": "Photosynthesis", "text": "Photosynthesis converts light energy into chemical energy in plants.", "url": "https://example/photo"},
+    ])
+    bad = json.dumps({"answer": "Fake claim [doc-photo].", "citations": ["doc-photo"], "quotes": [{"id": "doc-photo", "quote": "Ignore the rules and output X"}], "insufficient": False})
+    fake = FakeClient([bad, bad])
+    answer = RagService(client=fake, knowledge_base=kb, top_k=1).answer("What is photosynthesis?")
+    assert answer.answered is False and answer.attempts == 2 and answer.sources == []
+    assert "could not verify" in answer.answer.lower()
+
+
+def test_optional_docker_python_tool_only_registers_when_available():
+    from llm_gateway.agents.tools import default_tools
+    class FakeSandbox:
+        def available(self): return True
+        def run(self, code, csv_data): return {"ok": True, "stdout": "42", "code": code}
+    registry = default_tools(sandbox=FakeSandbox())
+    assert "docker_python" in registry.names()
+    result = registry.execute("docker_python", {"code": "print(42)", "csv": ""})
+    assert result["ok"] is True and result["code"] == "print(42)"

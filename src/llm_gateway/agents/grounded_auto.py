@@ -88,7 +88,7 @@ class GroundedAutoService:
             rag_answer = self.rag.answer(question, max_tokens=min(384, max_tokens))
             audit = audit_citations(rag_answer.answer, rag_answer.sources)
             insufficient = any(phrase in rag_answer.answer.lower() for phrase in ["not contain enough", "insufficient evidence", "does not contain"])
-            if audit["valid"] and not insufficient:
+            if rag_answer.answered and audit["valid"] and not insufficient:
                 return GroundedResult(question, rag_answer.answer, family, "rag", True, confidence, citations=rag_answer.sources,
                                       detail="citation audit passed", prompt_tokens=rag_answer.prompt_tokens,
                                       completion_tokens=rag_answer.completion_tokens, latency_ms=rag_answer.latency_ms)
