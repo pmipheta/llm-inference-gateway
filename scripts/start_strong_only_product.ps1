@@ -1,6 +1,6 @@
 # Start a strong-only quality-first stack: one 14B server with larger context + gateway.
 # Stops the previous three-tier Vulkan product first (if running).
-param([int]$Slots = 4, [int]$Context = 24576, [string]$GatewayConfig = 'configs\vulkan-strong-only.yaml')
+param([int]$Slots = 4, [int]$Context = 24576, [string]$GatewayConfig = 'configs\vulkan-strong-only.yaml', [string]$ModelPath = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $exe = Join-Path $root '.tools\llama.cpp\llama-server.exe'
@@ -14,7 +14,7 @@ if (Test-Path $stop) { & $stop | Out-Null }
 Start-Sleep -Seconds 2
 Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' -and $_.CommandLine -match 'llm_gateway.*--config' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Milliseconds 500
-$model = Join-Path (Join-Path $root '.models\gguf') 'qwen2.5-14b-instruct-q5_k_m-00001-of-00003.gguf'
+if ($ModelPath) { $model = $ModelPath } else { $model = Join-Path (Join-Path $root '.models\gguf') 'qwen2.5-14b-instruct-q5_k_m-00001-of-00003.gguf' }
 if (-not (Test-Path $model)) { throw ('Strong model missing: ' + $model) }
 $out = Join-Path $logDir 'vulkan_strong_only.out.log'
 $err = Join-Path $logDir 'vulkan_strong_only.err.log'

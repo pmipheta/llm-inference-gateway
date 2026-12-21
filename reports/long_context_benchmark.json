@@ -1,0 +1,180 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-21T18:54:43.603124+00:00",
+    "gateway_health": {
+      "status": "ok",
+      "service": "llm-inference-gateway",
+      "version": "0.1.0",
+      "default_policy": "always_strong",
+      "tiers": [
+        "strong"
+      ],
+      "backends": {
+        "vulkan-strong": {
+          "type": "openai_http",
+          "simulated": false,
+          "max_inflight": 4,
+          "max_queue_depth": 2
+        }
+      }
+    },
+    "targets_prompt_word_count": [
+      512,
+      2048,
+      4096,
+      5600
+    ],
+    "reps": 2,
+    "max_tokens": 32,
+    "filler": "The quick brown fox jumps over the lazy dog. ",
+    "method": "sequential unique cold-cache prompts, exact backend usage"
+  },
+  "summary": [
+    {
+      "target_prompt_words": 512,
+      "requests": 2,
+      "actual_prompt_tokens_mean": 578,
+      "ttft_ms_mean": 883.4,
+      "ttft_ms_p95": 895.7,
+      "end_to_end_ms_mean": 2339.3,
+      "prompt_tokens_per_s_mean": 654.4,
+      "decode_tokens_per_s_mean": 21.3
+    },
+    {
+      "target_prompt_words": 2048,
+      "requests": 2,
+      "actual_prompt_tokens_mean": 2109.5,
+      "ttft_ms_mean": 2524.8,
+      "ttft_ms_p95": 2630.2,
+      "end_to_end_ms_mean": 3722.9,
+      "prompt_tokens_per_s_mean": 837.0,
+      "decode_tokens_per_s_mean": 15.79
+    },
+    {
+      "target_prompt_words": 4096,
+      "requests": 2,
+      "actual_prompt_tokens_mean": 4158.5,
+      "ttft_ms_mean": 4984.3,
+      "ttft_ms_p95": 5026.8,
+      "end_to_end_ms_mean": 5539.3,
+      "prompt_tokens_per_s_mean": 834.4,
+      "decode_tokens_per_s_mean": 11.71
+    },
+    {
+      "target_prompt_words": 5600,
+      "requests": 2,
+      "actual_prompt_tokens_mean": 5658,
+      "ttft_ms_mean": 7189.5,
+      "ttft_ms_p95": 7312.0,
+      "end_to_end_ms_mean": 8010.0,
+      "prompt_tokens_per_s_mean": 787.2,
+      "decode_tokens_per_s_mean": 9.75
+    }
+  ],
+  "records": [
+    {
+      "target_prompt_words": 512,
+      "rep": 0,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 577,
+      "completion_tokens": 32,
+      "ttft_ms": 871.1,
+      "end_to_end_ms": 2302.2,
+      "prompt_tokens_per_s": 662.4,
+      "decode_tokens_per_s": 21.66
+    },
+    {
+      "target_prompt_words": 512,
+      "rep": 1,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 579,
+      "completion_tokens": 32,
+      "ttft_ms": 895.7,
+      "end_to_end_ms": 2376.5,
+      "prompt_tokens_per_s": 646.4,
+      "decode_tokens_per_s": 20.93
+    },
+    {
+      "target_prompt_words": 2048,
+      "rep": 0,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 2109,
+      "completion_tokens": 32,
+      "ttft_ms": 2419.3,
+      "end_to_end_ms": 4369.5,
+      "prompt_tokens_per_s": 871.8,
+      "decode_tokens_per_s": 15.9
+    },
+    {
+      "target_prompt_words": 2048,
+      "rep": 1,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 2110,
+      "completion_tokens": 8,
+      "ttft_ms": 2630.2,
+      "end_to_end_ms": 3076.3,
+      "prompt_tokens_per_s": 802.2,
+      "decode_tokens_per_s": 15.69
+    },
+    {
+      "target_prompt_words": 4096,
+      "rep": 0,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 4160,
+      "completion_tokens": 8,
+      "ttft_ms": 4941.8,
+      "end_to_end_ms": 5540.0,
+      "prompt_tokens_per_s": 841.8,
+      "decode_tokens_per_s": 11.7
+    },
+    {
+      "target_prompt_words": 4096,
+      "rep": 1,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 4157,
+      "completion_tokens": 7,
+      "ttft_ms": 5026.8,
+      "end_to_end_ms": 5538.6,
+      "prompt_tokens_per_s": 827.0,
+      "decode_tokens_per_s": 11.72
+    },
+    {
+      "target_prompt_words": 5600,
+      "rep": 0,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 5659,
+      "completion_tokens": 9,
+      "ttft_ms": 7067.0,
+      "end_to_end_ms": 7886.2,
+      "prompt_tokens_per_s": 800.8,
+      "decode_tokens_per_s": 9.77
+    },
+    {
+      "target_prompt_words": 5600,
+      "rep": 1,
+      "measured": true,
+      "ok": true,
+      "error": null,
+      "prompt_tokens": 5657,
+      "completion_tokens": 9,
+      "ttft_ms": 7312.0,
+      "end_to_end_ms": 8133.8,
+      "prompt_tokens_per_s": 773.7,
+      "decode_tokens_per_s": 9.73
+    }
+  ]
+}

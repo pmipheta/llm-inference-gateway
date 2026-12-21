@@ -1,0 +1,62 @@
+{
+  "engines": {
+    "vulkan_llama_cpp": {
+      "model": "Qwen2.5-3B-Instruct",
+      "quantization": "Q4_K_M GGUF",
+      "slots": 8,
+      "total_context": 24576,
+      "gateway_max_inflight": 8,
+      "queue_depth": 0,
+      "report": "reports/engine_vulkan_3b.json"
+    },
+    "rocm_pytorch": {
+      "model": "Qwen2.5-3B-Instruct",
+      "dtype": "bfloat16 HuggingFace",
+      "engine": "llm_gateway.engine native ROCm PyTorch",
+      "report": "reports/engine_rocm_3b.json"
+    }
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "vulkan_throughput_tok_s": 79.71,
+      "rocm_throughput_tok_s": 19.3,
+      "vulkan_ttft_p95_ms": 314.1,
+      "rocm_ttft_p95_ms": 411.1,
+      "vulkan_e2e_p95_ms": 1017.6,
+      "rocm_e2e_p95_ms": 4452.8
+    },
+    {
+      "concurrency": 2,
+      "vulkan_throughput_tok_s": 130.02,
+      "rocm_throughput_tok_s": 25.82,
+      "vulkan_ttft_p95_ms": 506.7,
+      "rocm_ttft_p95_ms": 3437.2,
+      "vulkan_e2e_p95_ms": 1258.6,
+      "rocm_e2e_p95_ms": 6406.5
+    },
+    {
+      "concurrency": 4,
+      "vulkan_throughput_tok_s": 152.83,
+      "rocm_throughput_tok_s": 25.58,
+      "vulkan_ttft_p95_ms": 804.2,
+      "rocm_ttft_p95_ms": 10000.4,
+      "vulkan_e2e_p95_ms": 1968.4,
+      "rocm_e2e_p95_ms": 12274.5
+    },
+    {
+      "concurrency": 8,
+      "vulkan_throughput_tok_s": 157.53,
+      "rocm_throughput_tok_s": 25.39,
+      "vulkan_ttft_p95_ms": 2055.1,
+      "rocm_ttft_p95_ms": 20955.3,
+      "vulkan_e2e_p95_ms": 3864.7,
+      "rocm_e2e_p95_ms": 24574.4
+    }
+  ],
+  "not_available": {
+    "vllm": "Not installed. pip dry-run for vllm selected source vllm-0.35.0.tar.gz and failed on Windows long-path extraction; no usable vLLM ROCm installation was attempted.",
+    "rocm_llama_cpp": "No ROCm-built llama.cpp binary present; only the Vulkan llama.cpp binary is installed."
+  },
+  "caveat": "Compares deployable engine+precision stacks: Vulkan Q4_K_M vs ROCm PyTorch bf16, not an isolated same-precision kernel benchmark."
+}
