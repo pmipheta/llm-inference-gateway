@@ -23,6 +23,7 @@ dependencies = [
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.6"]
 amd = ["torch>=2.5", "transformers>=4.45", "accelerate>=1.0", "safetensors>=0.4", "huggingface_hub>=0.26"]
 report = ["matplotlib>=3.8", "markdown>=3.5"]
+rag = ["sentence-transformers>=3.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

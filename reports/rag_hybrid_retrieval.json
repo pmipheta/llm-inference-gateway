@@ -1,0 +1,40 @@
+{
+  "corpus": "eval/datasets/rag_docs",
+  "documents": 16,
+  "questions": 34,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "results": {
+    "bm25": {
+      "n_answerable": 30,
+      "recall@5": 0.9333,
+      "mrr": 0.8833,
+      "top1_accuracy": 0.8333,
+      "median_latency_ms": 0.06
+    },
+    "dense": {
+      "n_answerable": 30,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "top1_accuracy": 1.0,
+      "median_latency_ms": 13.96
+    },
+    "hybrid": {
+      "n_answerable": 30,
+      "recall@5": 1.0,
+      "mrr": 0.9667,
+      "top1_accuracy": 0.9333,
+      "median_latency_ms": 13.13
+    }
+  },
+  "delta_hybrid_minus_bm25": {
+    "recall@5": 0.0667,
+    "mrr": 0.0834
+  },
+  "gates": {
+    "recall_not_below_bm25": true,
+    "recall_or_mrr_improves": true,
+    "median_latency_le_500ms": true
+  },
+  "promotion_gate_passed": true,
+  "default_retriever": "hybrid"
+}
