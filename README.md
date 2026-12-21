@@ -136,12 +136,12 @@ Measured on AMD Radeon RX 9060 XT 16 GB, strong-only Qwen2.5-14B-Instruct Q5_K_M
 
 | Concurrency | Requests | TTFT p50 | TTFT p95 | End-to-end p50 | End-to-end p95 | Decode tok/s p50 | Aggregate tok/s |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 4 | 357 ms | 369 ms | 3460 ms | 3967 ms | 26.12 | 23.82 |
-| 2 | 4 | 445 ms | 527 ms | 3767 ms | 4255 ms | 24.92 | 44.38 |
-| 4 | 4 | 542 ms | 4534 ms | 4401 ms | 7804 ms | 24.62 | 44.07 |
-| 8 | 8 | 4647 ms | 12054 ms | 8066 ms | 15742 ms | 24.56 | 44.78 |
+| 1 | 4 | 374 ms | 378 ms | 3427 ms | 3952 ms | 26.54 | 23.98 |
+| 2 | 4 | 484 ms | 560 ms | 3448 ms | 4225 ms | 25.88 | 43.92 |
+| 4 | 4 | 607 ms | 4534 ms | 4400 ms | 7907 ms | 25.04 | 44.00 |
+| 8 | 8 | 4531 ms | 11879 ms | 8096 ms | 14767 ms | 25.62 | 47.26 |
 
-All 20 measured requests succeeded and returned backend usage (not estimated). Throughput scales ~1.86x from concurrency 1 to 2, then plateaus at ~45 tok/s: llama.cpp has **2 slots**, while Gateway allows 8 in-flight requests. Extra requests queue — p95 TTFT rises from 0.37 s at c=1 to 12.1 s at c=8. First optimisation: expose a queue-size/TTFT policy or align admission with backend slots; then compare larger slot counts or a ROCm/vLLM backend.
+All 20 measured requests succeeded and returned backend usage (not estimated). Throughput scales ~1.83x from concurrency 1 to 2, then plateaus around 44–47 tok/s: llama.cpp has **2 slots**, while Gateway allows 8 in-flight requests. Extra requests queue — p95 TTFT rises from 0.38 s at c=1 to 11.9 s at c=8. First optimisation: expose a queue-size/TTFT policy or align admission with backend slots; then compare larger slot counts or a ROCm/vLLM backend.
 
 The benchmark also found and fixed a Gateway bug: streaming `stream_options.include_usage` was not forwarded to the backend, so streaming token usage was estimated rather than exact. Raw JSON/Markdown: [reports/serving_benchmark.md](reports/serving_benchmark.md), [reports/serving_benchmark.json](reports/serving_benchmark.json).
 
