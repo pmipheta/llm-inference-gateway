@@ -43,7 +43,7 @@ footer{max-width:1160px;margin:20px auto 0;padding:30px 24px 40px;display:flex;j
 <body>
 <header>
   <a class="logo" href="#top"><span class="mark">↗</span> LLM Inference Gateway</a>
-  <nav><a href="#evidence">Evidence</a><a href="#map">Route map</a><a href="#built">What I built</a><a href="#story">Story</a><a class="gh" href="https://github.com/pmipheta/llm-inference-gateway">GitHub</a></nav>
+  <nav><a href="#evidence">Evidence</a><a href="#performance">Performance</a><a href="#map">Route map</a><a href="#built">What I built</a><a href="#story">Story</a><a class="gh" href="https://github.com/pmipheta/llm-inference-gateway">GitHub</a></nav>
 </header>
 <main id="top">
 <section class="hero">
@@ -52,7 +52,7 @@ footer{max-width:1160px;margin:20px auto 0;padding:30px 24px 40px;display:flex;j
     <h1>One gateway.<br>Many <span class="blue">routes</span>.<br><span class="underline">Real evidence.</span></h1>
     <p class="lead">An OpenAI-compatible LLM gateway on a real GPU: tiered Qwen2.5 serving, routing, caching, streaming metrics, verified math and code tools, RAG and a planner→worker→reviewer agent team.</p>
     <div class="buttons"><a class="btn primary" href="https://github.com/pmipheta/llm-inference-gateway">View the source</a><a class="btn" href="#evidence">See the benchmark</a></div>
-    <div class="tags"><span class="tag blue">ROCm + Vulkan</span><span class="tag pink">Qwen2.5 14B Q5_K_M</span><span class="tag lime">1250 tests</span><span class="tag yellow">Grounded Auto 78.5%</span></div>
+    <div class="tags"><span class="tag blue">ROCm + Vulkan</span><span class="tag pink">Qwen2.5 14B Q5_K_M</span><span class="tag lime">1258 tests</span><span class="tag">4 slots · 6144 ctx</span><span class="tag yellow">Grounded Auto 78.5%</span></div>
   </div>
   <div class="route-board" aria-label="Routing map from the gateway to verified math, RAG, code tracing and strong fallback">
     <div class="board-label">a request's route</div>
@@ -109,9 +109,30 @@ footer{max-width:1160px;margin:20px auto 0;padding:30px 24px 40px;display:flex;j
   <div class="callout">Negative results are part of the work: learned routers, confidence cascades and a Qwen3 candidate were evaluated, reported honestly and kept optional.</div>
 </section>
 
+<section id="performance" class="reveal">
+  <div class="kicker">Serving engineering</div>
+  <h2>I didn't stop at accuracy.<br>I measured what happens under load.</h2>
+  <p class="lead">On the real AMD Radeon: stream tokens, find the queueing bottleneck, add admission control, scale to four slots without losing context, then validate with sustained mixed traffic, an engine bake-off and long prompts.</p>
+  <div class="card" style="margin:24px 0;background:#171230;color:#fff"><h3 style="color:#fff">Watch the 86-second narrated walkthrough</h3><video controls poster="assets/demo-poster.png" preload="metadata" style="width:100%;height:auto;border-radius:14px;margin-top:12px"><source src="assets/demo.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/demo.mp4">Download it.</a></video><p style="color:#d9d0f3">Six benchmark stories, real charts, and the honest tradeoffs — narrated.</p></div>
+  <div class="metrics">
+    <div class="metric blue"><div class="num">6.2×</div><div class="label">Vulkan vs ROCm PyTorch throughput</div><div class="sub">157.5 vs 25.4 tok/s at c=8 · 3B stack</div></div>
+    <div class="metric orange"><div class="num">−64%</div><div class="label">p95 TTFT under c=8</div><div class="sub">11.9 s → 4.3 s with bounded admission</div></div>
+    <div class="metric lime"><div class="num">+52%</div><div class="label">peak throughput · 4 slots</div><div class="sub">63.7 vs 42.0 tok/s at preserved 6144 context</div></div>
+    <div class="metric violet"><div class="num">5658</div><div class="label">prompt tokens validated</div><div class="sub">8/8 long-context requests passed</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card"><span class="pill blue">admission control</span><h3>Tail latency protected</h3><img src="assets/serving_benchmark_baseline_vs_admission.png" alt="Before vs after bounded admission control benchmark chart" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--ink);margin:14px 0"><p>At c=8, bounded admission cut admitted p95 TTFT from 11.9 s to 4.28 s and p95 end-to-end from 14.77 s to 7.31 s while accepted throughput stayed ~48 tok/s. Excess requests fail fast with HTTP 429 + Retry-After.</p></div>
+    <div class="card" style="background:#e8f0ff"><span class="pill orange">slot scaling</span><h3>4 slots. Same 6144 context.</h3><img src="assets/slot_scaling.png" alt="Slot scaling throughput and context tradeoff chart" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--ink);margin:14px 0"><p>Four slots at 24576 total context fit in ~14.3 GB dedicated GPU memory. Peak accepted throughput rose from 42.0 to 63.7 tok/s at c=4 while keeping the same 6144-token per-slot context.</p></div>
+    <div class="card" style="background:#fff7da"><span class="pill pink">sustained mixed load</span><h3>Open-loop, not a toy benchmark</h3><img src="assets/mixed_load.png" alt="Sustained mixed-load Poisson arrival benchmark chart" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--ink);margin:14px 0"><p>Under overload at 1.6 req/s, 4 slots answered 45/56 requests instead of 33/56, cut 429 rejections from 23 to 11 and raised accepted output from 40.9 to 60.2 tok/s. Honest tradeoff: p95 end-to-end rose from 5.69 to 6.94 s because more long jobs were admitted.</p></div>
+    <div class="card" style="background:#eaffd9"><span class="pill lime">engine bake-off</span><h3>Vulkan vs ROCm PyTorch</h3><img src="assets/engine_bakeoff.png" alt="Vulkan llama.cpp vs native ROCm PyTorch engine benchmark chart" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--ink);margin:14px 0"><p>For deployable Qwen2.5-3B stacks at c=8: Vulkan llama.cpp Q4_K_M reached 157.5 tok/s and 2.06 s p95 TTFT versus ROCm PyTorch bf16 at 25.4 tok/s and 20.96 s. Caveat: engine + precision differ (Q4_K_M GGUF vs bf16 HF), not a same-precision kernel benchmark.</p></div>
+    <div class="card" style="background:#f3e8ff;grid-column:1/-1"><span class="pill violet">long context</span><h3>Up to ~5.7K prompt tokens — and where the boundary is</h3><img src="assets/long_context.png" alt="Long context latency and throughput chart up to 5658 prompt tokens" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--ink);margin:14px 0"><p>All 8 long-context requests succeeded on Qwen2.5-14B with 4 slots × 6144 context. Prompt processing stayed ~790–840 tok/s, but TTFT grew from 0.88 s at 578 tokens to 7.19 s at 5658 tokens, and per-stream decode slowed from 21.3 to 9.75 tok/s. At ~5658 tokens only ~486 tokens remain in the slot budget — a real capacity boundary, not comfortable headroom.</p></div>
+  </div>
+  <div class="callout">The loop: <b>benchmark → find the bottleneck → change the system → re-measure</b>. Streaming usage is exact backend usage, not estimated. Every chart above links to raw JSON/Markdown in the repository. vLLM and a ROCm llama.cpp build were unavailable on this Windows box and are documented as blockers, not claimed results.</div>
+</section>
+
 <section id="map" class="reveal">
   <div class="kicker">How it works</div>
-  <h2>One gateway,<br>many reasoning paths.</h2>
+  <h2>One gateway.<br>Real serving.<br>Measured gains.</h2>
   <div class="arch">
     <div class="arch-row">
       <div class="arch-node blue"><b>Client</b>OpenAI API · browser chat UI</div><div class="arch-arrow">→</div>

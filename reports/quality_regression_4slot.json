@@ -1,0 +1,76 @@
+{
+  "timestamp_utc": "2026-12-21T19:21:01.030Z",
+  "profile": {
+    "gateway": "http://127.0.0.1:8000",
+    "model": "Qwen2.5-14B-Instruct Q5_K_M via llama.cpp Vulkan",
+    "slots": 4,
+    "total_context": 24576,
+    "context_per_slot": 6144,
+    "gateway_max_inflight": 4,
+    "gateway_max_queue_depth": 2
+  },
+  "test_suites": {
+    "gateway": "1258 passed",
+    "askdata": "175 passed, 7 Docker integration tests skipped in this shell (CI runs them)"
+  },
+  "quality_regressions": {
+    "grounded_auto": {
+      "passed": true,
+      "n": 200,
+      "correct": 157,
+      "accuracy": 0.785,
+      "route_counts": {
+        "strong_fallback": 162,
+        "verified_math": 38
+      },
+      "per_category": {
+        "classification": {
+          "n": 40,
+          "correct": 39
+        },
+        "code": {
+          "n": 40,
+          "correct": 32
+        },
+        "grounded_qa": {
+          "n": 40,
+          "correct": 30
+        },
+        "knowledge": {
+          "n": 40,
+          "correct": 24
+        },
+        "math": {
+          "n": 40,
+          "correct": 32
+        }
+      },
+      "avg_latency_ms": 4383.229,
+      "avg_prompt_tokens": 180.18,
+      "avg_completion_tokens": 32.315
+    },
+    "gateway_rag": {
+      "passed": true,
+      "n": 34,
+      "answerable": 30,
+      "unanswerable": 4,
+      "answered": 30,
+      "expected_citation_support": 1,
+      "invalid_citation_count": 0,
+      "unanswerable_refusal_rate": 1,
+      "errors": 0,
+      "avg_latency_ms": 5417.9
+    },
+    "askdata_rag": {
+      "passed": true,
+      "n": 34,
+      "answered": 30,
+      "expected_citation_support": 1,
+      "invalid_citation_count": 0,
+      "unanswerable_refusal_rate": 1,
+      "errors": 0,
+      "avg_latency_ms": 9138.5
+    }
+  },
+  "conclusion": "No quality regression detected on the 4-slot/24576-context admission profile: Grounded Auto remains 157/200=78.5%; both Gateway and AskData RAG remain fully cited with zero invalid citations and full unanswerable refusal."
+}
