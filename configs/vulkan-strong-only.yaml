@@ -26,7 +26,7 @@ rate_limit:
 backends:
   vulkan-strong:
     type: openai_http
-    max_inflight: 2
+    max_inflight: 4
     max_queue_depth: 2
     openai:
       base_url: http://127.0.0.1:8003/v1

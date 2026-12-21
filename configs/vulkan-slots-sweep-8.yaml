@@ -1,0 +1,48 @@
+# Strong-only quality-first stack: one strong 14B server + gateway.
+# No small/medium backends, no learned routers. Auto -> always_strong.
+# Use scripts/start_strong_only_product.ps1 to launch with a larger context.
+server:
+  host: 127.0.0.1
+  port: 8000
+  log_level: info
+  api_keys: []
+gateway:
+  default_policy: always_strong
+  default_max_tokens: 256
+  max_tokens_limit: 1024
+  max_retries: 1
+  retry_backoff_s: 0.2
+  queue_timeout_s: 5.0
+  log_requests: true
+cache:
+  enabled: true
+  ttl_s: 600.0
+  max_entries: 512
+  cache_temperatures: [0.0]
+rate_limit:
+  enabled: true
+  requests_per_minute: 600
+  burst: 120
+backends:
+  vulkan-strong:
+    type: openai_http
+    max_inflight: 8
+    max_queue_depth: 0
+    openai:
+      base_url: http://127.0.0.1:8003/v1
+      timeout_s: 300.0
+tiers:
+  strong:
+    primary: {backend: vulkan-strong, model: qwen-strong}
+    fallback: null
+routing:
+  default_policy: always_strong
+  policies:
+    always_strong:
+      type: constant
+      tier: strong
+pricing:
+  currency: USD
+  models:
+    qwen-strong:
+      compute_per_second_usd: 0.0000555556
