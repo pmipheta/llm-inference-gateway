@@ -46,3 +46,12 @@ Copied hardened DockerCodeSandbox into Gateway (image gateway-sandbox:py312; doc
 ## Gateway-specific 3B distillation
 
 Not started yet: it needs a separate Gateway trace set for routing/tool planning and its own held-out evaluation; the AskData SQL student is not silently repurposed here. Gateway phase is complete for retrieval, evidence audit, Grounded Auto alignment and sandbox tooling.
+
+
+## Final runtime verification (Gateway phase complete)
+
+- Built and tracked gateway-sandbox:py312.
+- Installed Gateway rag extra; torch remains ROCm 2.15.0 with CUDA available.
+- Live 14B Gateway RAG evaluation on 34 questions with evidence-quote JSON: 30/30 answerable with expected cited document, 0 invalid citations, 4/4 unanswerable refused, mean 3621.5 ms; gates passed. Report reports/rag_live_answer_eval.json.
+- Gateway-specific 3B distillation: 14B teacher labels on 100 real_dev prompts verified 86/100; trained LoRA student on 86 verified traces (2 epochs); held-out real_bench subset 100 prompts: base Qwen2.5-3B-Instruct 35/100=35%, LoRA 3B 100/100=100% accuracy, median generation latency base1114ms vs LoRA1658ms. This is a small synthetic-style routing classification benchmark; no live routing was changed. Report reports/gateway_distill_router_metrics.json, teacher report reports/gateway_router_teacher_traces.jsonl.
+- Residual: distillation is evaluation only, not promoted into live Gateway routing.
