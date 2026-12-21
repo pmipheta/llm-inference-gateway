@@ -334,3 +334,24 @@ async def test_concurrent_requests_queue_and_all_succeed():
     assert all(reply.body["choices"][0]["message"]["content"] == "answer from fake-small" for reply in replies)
     assert small.max_concurrent == 1
     assert service.metrics.inflight == 0
+
+
+async def test_queue_depth_limit_rejects_excess_with_429():
+    config = make_config()
+    config.gateway.queue_timeout_s = 2.0
+    config.gateway.max_retries = 0
+    config.backends["small_backend"].max_inflight = 1
+    config.backends["small_backend"].max_queue_depth = 1
+    small = FakeBackend("small_backend", max_inflight=1, delay=0.08)
+    service = GatewayService(config, backends={"small_backend": small, "strong_backend": FakeBackend("strong_backend")})
+    first = asyncio.create_task(service.chat_completion(chat("Extract one."), client_id="c1"))
+    await asyncio.sleep(0.01)
+    second = asyncio.create_task(service.chat_completion(chat("Extract two."), client_id="c2"))
+    await asyncio.sleep(0.01)
+    with pytest.raises(GatewayError) as info:
+        await service.chat_completion(chat("Extract three."), client_id="c3")
+    assert info.value.status_code == 429 and info.value.code == "queue_full"
+    assert info.value.headers.get("Retry-After") == "1"
+    await asyncio.gather(first, second)
+    assert small.max_concurrent == 1
+    assert service.metrics.inflight == 0

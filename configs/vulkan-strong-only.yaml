@@ -12,7 +12,7 @@ gateway:
   max_tokens_limit: 1024
   max_retries: 1
   retry_backoff_s: 0.2
-  queue_timeout_s: 300.0
+  queue_timeout_s: 5.0
   log_requests: true
 cache:
   enabled: true
@@ -26,7 +26,8 @@ rate_limit:
 backends:
   vulkan-strong:
     type: openai_http
-    max_inflight: 8
+    max_inflight: 2
+    max_queue_depth: 2
     openai:
       base_url: http://127.0.0.1:8003/v1
       timeout_s: 300.0
