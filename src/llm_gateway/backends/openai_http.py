@@ -93,6 +93,8 @@ class OpenAIHTTPBackend(Backend):
             payload["stop"] = request.stop
         if request.seed is not None:
             payload["seed"] = request.seed
+        if stream and request.stream_options:
+            payload["stream_options"] = request.stream_options
         return payload
 
     async def complete(self, request: BackendRequest) -> CompletionResult:
