@@ -82,7 +82,7 @@ A frozen 200-item benchmark from public datasets — GSM8K math, SQuAD v2 ground
 ### Grounded Auto and strong-only quality mode (new)
 
 - **Grounded Auto:** task-family dispatcher routes math to verified code execution, code tracing to python_snippet, knowledge to cited RAG, else always-strong fallback. Frozen real_bench_200: **157/200 = 78.5%** vs always-strong70.5%. Run scripts/grounded_auto.py "question".
-- **Strong-only mode:** scripts/start_strong_only_product.ps1 runs only the chosen strong 14B model (Qwen2.5 Q5_K_M) with context12288,2 slots + gateway8000. Gateway features still work; small/medium aliases/routers disabled. Stop with scripts/stop_strong_only_product.ps1.
+- **Strong-only mode:** scripts/start_strong_only_product.ps1 runs only the chosen strong 14B model (Qwen2.5 Q5_K_M) with context24576 split across 4 slots (6144/slot) + gateway8000; launcher accepts -Slots, -Context and -GatewayConfig overrides. Gateway features still work; small/medium aliases/routers disabled. Stop with scripts/stop_strong_only_product.ps1.
 - **Model comparison:** Qwen3-14B Q4_K_M scored72.5% vs old Qwen2.5 Q5_K_M70.5% on frozen benchmark, but regressed knowledge/classification and verified-math examples; old model kept. Details: [docs/GROUNDED_AUTO.md](docs/GROUNDED_AUTO.md), reports/grounded_auto/README.md, reports/model_compare/README.md.
 
 ### RAG knowledge and verified math/code tools (new)
@@ -159,6 +159,49 @@ The strong-only profile now uses `max_inflight: 2` (matches the two llama.cpp sl
 | 8 | 4/8 | 4 | 672 ms | 4278 ms | 4114 ms | 7306 ms | 27.60 | 48.30 | 0.547 |
 
 At c=8, accepted throughput is essentially unchanged (48.30 vs 47.26 tok/s before) while **p95 TTFT for admitted requests falls from 11.88 s to 4.28 s (−64%) and p95 end-to-end drops from 14.77 s to 7.31 s (−51%)**. Four excess requests fail immediately with 429 instead of consuming a 12-second queue slot. Latency panels include admitted requests only; rejection rate is shown explicitly. At c=4, two queued requests still wait one generation cycle, so tail latency remains high — truthful tradeoff of queue depth 2. Increasing llama.cpp slots or reducing queue depth to 1 are the next experiments.
+
+### Parallel-slot scaling
+
+![Slot scaling: capacity vs context tradeoffs](reports/charts/slot_scaling.png)
+
+*PNG/SVG:* [chart](reports/charts/slot_scaling.png) · [SVG](reports/charts/slot_scaling.svg)
+
+Sweep settings: backend `max_inflight=slots`, `max_queue_depth=0` to isolate decode capacity; total context fixed at 12288 except the final 24576 configuration. GPU dedicated memory sampled from Windows counters and includes other GPU users.
+
+| Config | Slots | Total ctx | Ctx/slot | GPU dedicated | Peak throughput | Peak TTFT p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 slots, 12288 | 2 | 12288 | 6144 | ~14.0 GB | 42.0 tok/s @c=2 | 0.65 s @c=2 |
+| 4 slots, 12288 | 4 | 12288 | 3072 | ~14.0 GB | 69.0 tok/s @c=4 | 0.74 s @c=4 |
+| 8 slots, 12288 | 8 | 12288 | 1536 | ~14.2 GB | 83.1 tok/s @c=8 | 1.09 s @c=8 |
+| **4 slots, 24576** | **4** | **24576** | **6144** | **~14.3 GB** | **63.7 tok/s @c=4** | **0.89 s @c=4** |
+
+Findings:
+- More slots increase total throughput: 4 slots at c=4 reach ~69 tok/s (same total context), and 8 slots reach ~83 tok/s at c=8.
+- But splitting a fixed context budget shrinks per-slot context: 6144 → 3072 → 1536 tokens. Not safe for long RAG prompts.
+- **4 slots with total context 24576 fits in ~14.3 GB**, preserves 6144 tokens per slot and lifts peak throughput from 42→64 tok/s at c=4 (+52%) versus the 2-slot same-context baseline. This is now the strong-only default: 4 slots, 6144 context per slot, `max_inflight=4`, `max_queue_depth=2`.
+- 8 slots is the throughput winner (~83 tok/s) but only 1536 tokens/slot — suitable only for short prompts.
+
+### Sustained mixed-load benchmark
+
+Open-loop Poisson arrivals, not closed-loop fixed workers: short(max24) 40% / medium(max64) 35% / long(max128) 25%, unique cache-busted prompts. Nominal run: 60 s at 0.8 offered req/s (43 requests). Overload run: 30 s at 1.6 offered req/s (56 requests).
+
+![Sustained mixed load before/after](reports/charts/mixed_load.png)
+
+*PNG/SVG:* [chart](reports/charts/mixed_load.png) · [SVG](reports/charts/mixed_load.svg)
+
+| Run | Profile | Offered | Answered | 429 rejected | Accepted tok/s | TTFT p95 | E2E p95 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nominal 0.8 req/s | 2 slots + queue2 | 43 | 43 | 0 | 28.2 | 1.90 s | 4.67 s |
+| Nominal 0.8 req/s | **4 slots + queue2** | 43 | 43 | 0 | 27.7 | **0.57 s** | 5.07 s |
+| Overload 1.6 req/s | 2 slots + queue2 | 56 | 33 | 23 | 40.9 | 3.63 s | 5.69 s |
+| Overload 1.6 req/s | **4 slots + queue2** | 56 | **45** | **11** | **60.2** | **1.81 s** | 6.94 s |
+
+Findings:
+- Nominal sustained load: both profiles answer all 43; 4 slots cut p95 TTFT 1.90→0.57 s; p95 end-to-end is similar (4.67→5.07 s).
+- Overload: 4 slots raise answered requests 33→45, cut rejections 23→11 and accepted throughput 40.9→60.2 tok/s; p95 TTFT 3.63→1.81 s.
+- p95 end-to-end under overload rises 5.69→6.94 s because more long requests are accepted and each stream decodes slower under load. More capacity does not eliminate tail-latency tradeoffs — report both.
+- All runs: 0 other errors, 0 estimated-usage requests. Reports: [slot metadata](reports/slot_sweep_metadata.json), [s2](reports/slot_sweep_s2.md), [s4](reports/slot_sweep_s4.md), [s8](reports/slot_sweep_s8.md), [s4 high-context](reports/slot_sweep_s4_ctx24576.md), [mixed nominal](reports/serving_mixed_load_s4.md), [mixed overload](reports/serving_mixed_load_s4_overload.md).
+
 
 The benchmark also found and fixed a Gateway bug: streaming `stream_options.include_usage` was not forwarded to the backend, so streaming token usage was estimated rather than exact. Raw JSON/Markdown: [reports/serving_benchmark.md](reports/serving_benchmark.md), [reports/serving_benchmark.json](reports/serving_benchmark.json).
 

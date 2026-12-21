@@ -1,0 +1,37 @@
+{
+  "measurement_note": "Windows GPU Adapter Memory Dedicated Usage sampled after model load; approximate and includes other GPU consumption.",
+  "configs": [
+    {
+      "name": "s2_ctx12288",
+      "slots": 2,
+      "total_context": 12288,
+      "context_per_slot": 6144,
+      "gpu_dedicated_gb": 14.01,
+      "report": "reports/slot_sweep_s2.json"
+    },
+    {
+      "name": "s4_ctx12288",
+      "slots": 4,
+      "total_context": 12288,
+      "context_per_slot": 3072,
+      "gpu_dedicated_gb": 14.01,
+      "report": "reports/slot_sweep_s4.json"
+    },
+    {
+      "name": "s8_ctx12288",
+      "slots": 8,
+      "total_context": 12288,
+      "context_per_slot": 1536,
+      "gpu_dedicated_gb": 14.21,
+      "report": "reports/slot_sweep_s8.json"
+    },
+    {
+      "name": "s4_ctx24576",
+      "slots": 4,
+      "total_context": 24576,
+      "context_per_slot": 6144,
+      "gpu_dedicated_gb": 14.27,
+      "report": "reports/slot_sweep_s4_ctx24576.json"
+    }
+  ]
+}
