@@ -46,6 +46,7 @@ def summarize(records: list[dict[str, Any]], wall_s: float) -> dict[str, Any]:
     total_prompt = sum(r.get("prompt_tokens", 0) for r in ok)
     return {
         "requests": len(records), "success": len(ok), "errors": len(records) - len(ok),
+        "rejected_queue_full": sum(1 for r in records if "HTTP 429" in str(r.get("error"))),
         "usage_estimated_requests": sum(1 for r in ok if r.get("usage_estimated")),
         "wall_s": round(wall_s, 3), "ttft_p50_ms": round(percentile(ttfts, 50), 1), "ttft_p95_ms": round(percentile(ttfts, 95), 1),
         "end_to_end_p50_ms": round(percentile(latencies, 50), 1), "end_to_end_p95_ms": round(percentile(latencies, 95), 1),
@@ -200,8 +201,8 @@ def main() -> int:
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     lines = ["# Gateway Serving Benchmark", "", f"- Timestamp: {metadata['timestamp_utc']}", f"- Gateway commit: {metadata['gateway_commit']}",
              f"- GPU: {gpu}", f"- Backend: {metadata['backend_props']}", f"- Model: {args.model}, max_tokens={args.max_tokens}, cold cache, streaming with usage", "",
-             "| Concurrency | Success | TTFT p50 | TTFT p95 | End-to-end p50 | End-to-end p95 | Decode tok/s p50 | Aggregate tok/s | Req/s |",
-             "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+             "| Concurrency | Success | Rejected 429 | TTFT p50 | TTFT p95 | End-to-end p50 | End-to-end p95 | Decode tok/s p50 | Aggregate tok/s | Req/s |",
+             "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for row in levels:
         lines.append(f"| {row['concurrency']} | {row['success']}/{row['requests']} | {row.get('rejected_queue_full', 0)} | {row['ttft_p50_ms']:.1f} ms | {row['ttft_p95_ms']:.1f} ms | {row['end_to_end_p50_ms']:.1f} ms | {row['end_to_end_p95_ms']:.1f} ms | {row['decode_tokens_per_s_p50']:.2f} | {row['aggregate_output_tokens_per_s']:.2f} | {row['requests_per_s']:.3f} |")
     lines += ["", "All latencies include Gateway overhead. Prompts are unique per request, so the response cache is bypassed on purpose."]

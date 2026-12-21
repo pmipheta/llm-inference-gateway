@@ -141,7 +141,24 @@ Measured on AMD Radeon RX 9060 XT 16 GB, strong-only Qwen2.5-14B-Instruct Q5_K_M
 | 4 | 4 | 607 ms | 4534 ms | 4400 ms | 7907 ms | 25.04 | 44.00 |
 | 8 | 8 | 4531 ms | 11879 ms | 8096 ms | 14767 ms | 25.62 | 47.26 |
 
-All 20 measured requests succeeded and returned backend usage (not estimated). Throughput scales ~1.83x from concurrency 1 to 2, then plateaus around 44–47 tok/s: llama.cpp has **2 slots**, while Gateway allows 8 in-flight requests. Extra requests queue — p95 TTFT rises from 0.38 s at c=1 to 11.9 s at c=8. First optimisation: expose a queue-size/TTFT policy or align admission with backend slots; then compare larger slot counts or a ROCm/vLLM backend.
+**Baseline finding:** all 20 requests succeeded with exact backend usage. Throughput scales ~1.83× from c=1→2, then plateaus at 44–47 tok/s because llama.cpp has **2 slots** while Gateway allowed 8 in-flight requests. Extra requests queued: p95 TTFT rose from 0.38 s at c=1 to 11.9 s at c=8. This motivated bounded admission control.
+
+### Admission control: before vs after
+
+The strong-only profile now uses `max_inflight: 2` (matches the two llama.cpp slots), `max_queue_depth: 2`, and `queue_timeout_s: 5`. When two requests are running and two are already waiting, further requests fail fast with **HTTP 429 `queue_full` + `Retry-After: 1`** instead of silently waiting 12 seconds.
+
+![Serving benchmark: before vs after bounded admission](reports/charts/serving_benchmark_baseline_vs_admission.png)
+
+*Raw chart files:* [PNG](reports/charts/serving_benchmark_baseline_vs_admission.png) · [SVG](reports/charts/serving_benchmark_baseline_vs_admission.svg)
+
+| Concurrency | Answered | Rejected 429 | TTFT p50 | TTFT p95 | End-to-end p50 | End-to-end p95 | Decode tok/s p50 | Aggregate tok/s | Req/s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 4/4 | 0 | 373 ms | 385 ms | 3369 ms | 3975 ms | 26.58 | 24.09 | 0.283 |
+| 2 | 4/4 | 0 | 441 ms | 534 ms | 3526 ms | 4329 ms | 25.46 | 43.28 | 0.509 |
+| 4 | 4/4 | 0 | 579 ms | 4281 ms | 4114 ms | 6964 ms | 26.88 | 48.81 | 0.574 |
+| 8 | 4/8 | 4 | 672 ms | 4278 ms | 4114 ms | 7306 ms | 27.60 | 48.30 | 0.547 |
+
+At c=8, accepted throughput is essentially unchanged (48.30 vs 47.26 tok/s before) while **p95 TTFT for admitted requests falls from 11.88 s to 4.28 s (−64%) and p95 end-to-end drops from 14.77 s to 7.31 s (−51%)**. Four excess requests fail immediately with 429 instead of consuming a 12-second queue slot. Latency panels include admitted requests only; rejection rate is shown explicitly. At c=4, two queued requests still wait one generation cycle, so tail latency remains high — truthful tradeoff of queue depth 2. Increasing llama.cpp slots or reducing queue depth to 1 are the next experiments.
 
 The benchmark also found and fixed a Gateway bug: streaming `stream_options.include_usage` was not forwarded to the backend, so streaming token usage was estimated rather than exact. Raw JSON/Markdown: [reports/serving_benchmark.md](reports/serving_benchmark.md), [reports/serving_benchmark.json](reports/serving_benchmark.json).
 
