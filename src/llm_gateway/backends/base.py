@@ -38,6 +38,7 @@ class BackendRequest:
     max_tokens: int = 256
     stop: list[str] | None = None
     seed: int | None = None
+    stream_options: dict | None = None
 
 
 @dataclass(slots=True)

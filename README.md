@@ -124,6 +124,27 @@ Tuning parallel slots raised medium c4 throughput **36.8%** and strong 14B c2/c4
 
 ---
 
+## Serving performance benchmark
+
+Run the reproducible streaming benchmark:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\benchmark_serving.py --concurrency 1 2 4 8 --samples 4 --max-tokens 96
+```
+
+Measured on AMD Radeon RX 9060 XT 16 GB, strong-only Qwen2.5-14B-Instruct Q5_K_M on Vulkan llama.cpp (2 backend slots, Gateway max_inflight 8), cold cache, streaming:
+
+| Concurrency | Requests | TTFT p50 | TTFT p95 | End-to-end p50 | End-to-end p95 | Decode tok/s p50 | Aggregate tok/s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 4 | 374 ms | 378 ms | 3427 ms | 3952 ms | 26.54 | 23.98 |
+| 2 | 4 | 484 ms | 560 ms | 3448 ms | 4225 ms | 25.88 | 43.92 |
+| 4 | 4 | 607 ms | 4534 ms | 4400 ms | 7907 ms | 25.04 | 44.00 |
+| 8 | 8 | 4531 ms | 11879 ms | 8096 ms | 14767 ms | 25.62 | 47.26 |
+
+All 20 measured requests succeeded and returned backend usage (not estimated). Throughput scales ~1.83x from concurrency 1 to 2, then plateaus around 44–47 tok/s: llama.cpp has **2 slots**, while Gateway allows 8 in-flight requests. Extra requests queue — p95 TTFT rises from 0.38 s at c=1 to 11.9 s at c=8. First optimisation: expose a queue-size/TTFT policy or align admission with backend slots; then compare larger slot counts or a ROCm/vLLM backend.
+
+The benchmark also found and fixed a Gateway bug: streaming `stream_options.include_usage` was not forwarded to the backend, so streaming token usage was estimated rather than exact. Raw JSON/Markdown: [reports/serving_benchmark.md](reports/serving_benchmark.md), [reports/serving_benchmark.json](reports/serving_benchmark.json).
+
 ## 1. What is in this repository?
 
 | Area | What it does |

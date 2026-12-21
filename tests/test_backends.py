@@ -128,8 +128,9 @@ async def test_http_stream_parses_sse_usage_and_finish():
         return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
 
     backend = OpenAIHTTPBackend("engine", base_url="http://engine.test/v1", transport=httpx.MockTransport(handler))
-    events = [event async for event in backend.stream(request(temperature=0.0))]
+    events = [event async for event in backend.stream(request(temperature=0.0, stream_options={"include_usage": True}))]
     assert seen_payload["stream"] is True
+    assert seen_payload["stream_options"] == {"include_usage": True}
     assert "".join(event.content or "" for event in events) == "Hello world"
     usage_events = [event.usage for event in events if event.usage is not None]
     assert len(usage_events) == 1 and usage_events[0].completion_tokens == 2

@@ -479,6 +479,7 @@ class GatewayService:
                 max_tokens=max_tokens,
                 stop=request.stop_list(),
                 seed=request.seed,
+                stream_options=request.stream_options,
             )
             primary_model = tier.primary.model
             cache_eligible = self._cache_eligible(request, bypass_cache)
