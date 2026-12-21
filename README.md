@@ -205,6 +205,43 @@ Findings:
 
 The benchmark also found and fixed a Gateway bug: streaming `stream_options.include_usage` was not forwarded to the backend, so streaming token usage was estimated rather than exact. Raw JSON/Markdown: [reports/serving_benchmark.md](reports/serving_benchmark.md), [reports/serving_benchmark.json](reports/serving_benchmark.json).
 
+### Engine bake-off: Vulkan llama.cpp vs ROCm PyTorch
+
+![Engine bake-off chart](reports/charts/engine_bakeoff.png)
+
+*PNG/SVG:* [chart](reports/charts/engine_bakeoff.png) · [SVG](reports/charts/engine_bakeoff.svg)
+
+Compared the two engines actually deployable on this Windows/Radeon machine with Qwen2.5-3B-Instruct. This is an engine+precision stack comparison: Vulkan llama.cpp used Q4_K_M GGUF with 8 slots / 24576 total context / zero queue; ROCm used native PyTorch bf16 HF weights through the existing engine.
+
+| Metric at concurrency 8 | Vulkan llama.cpp Q4_K_M | ROCm PyTorch bf16 | Difference |
+| --- | ---: | ---: | ---: |
+| Aggregate output throughput | **157.53 tok/s** | 25.39 tok/s | **6.2× higher** |
+| p95 TTFT | **2.06 s** | 20.96 s | **10.2× lower** |
+| p95 end-to-end | **3.86 s** | 24.57 s | **6.4× lower** |
+| Requests/s | **2.069** | 0.326 | 6.3× higher |
+| Decode tok/s per active stream (p50) | 32.88 | 26.0 | — |
+
+At c=1 Vulkan is 79.71 vs ROCm 19.3 aggregate tok/s. Vulkan also scales to c=8; ROCm PyTorch throughput stays ~25 tok/s while latency grows linearly, consistent with serialized generation.
+
+**What is not measured:** vLLM is not installed; a pip dry-run selected vllm-0.35.0 source tarball and failed on Windows long-path extraction, so no vLLM ROCm numbers are claimed. A ROCm-built llama.cpp binary is also not present; only Vulkan llama.cpp is installed. This is not a same-precision kernel benchmark — Q4_K_M vs bf16 precision is part of the deployable difference. Summary: [reports/engine_bakeoff_summary.json](reports/engine_bakeoff_summary.json); raw: [Vulkan](reports/engine_vulkan_3b.md), [ROCm](reports/engine_rocm_3b.md).
+
+### Long-context validation on the new 4-slot profile
+
+![Long-context validation chart](reports/charts/long_context.png)
+
+*PNG/SVG:* [chart](reports/charts/long_context.png) · [SVG](reports/charts/long_context.svg)
+
+Sequential cold-cache streaming on strong-only Qwen2.5-14B Q5_K_M, 4 slots, 24576 total context (6144 per slot), max_tokens 32, two repetitions per prompt size (8 measured requests, warmup excluded).
+
+| Actual prompt tokens | TTFT mean | End-to-end mean | Prompt processing tok/s | Decode tok/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 578 | 0.88 s | 2.34 s | 654 | 21.30 |
+| 2109.5 | 2.52 s | 3.72 s | 837 | 15.79 |
+| 4158.5 | 4.98 s | 5.54 s | 834 | 11.71 |
+| 5658 | 7.19 s | 8.01 s | 787 | 9.75 |
+
+All 8 measured requests succeeded. Prompt processing stays around 790–840 tok/s after warmup, while TTFT grows roughly linearly with prompt length and per-stream decode slows as KV context grows (21.3→9.75 tok/s). At ~5658 tokens only ~486 tokens remain in the 6144-token per-slot budget for output; larger RAG prompts need a larger context budget or fewer slots. A prompt near the slot limit can succeed, but this is a capacity boundary, not comfortable headroom. Raw: [reports/long_context_benchmark.json](reports/long_context_benchmark.json), [report](reports/long_context_benchmark.md).
+
 ## 1. What is in this repository?
 
 | Area | What it does |
