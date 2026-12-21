@@ -86,6 +86,7 @@ class GatewayService:
         self._semaphores: dict[str, asyncio.Semaphore] = {
             name: asyncio.Semaphore(max(1, backend.max_inflight)) for name, backend in self.backends.items()
         }
+        self._queued: dict[str, int] = {name: 0 for name in self.backends}
         self._logger = logging.getLogger("llm_gateway")
         self.started_at = wall_clock()
 
@@ -121,6 +122,7 @@ class GatewayService:
                     "type": "mock" if getattr(backend, "simulated", False) else "openai_http",
                     "simulated": bool(getattr(backend, "simulated", False)),
                     "max_inflight": backend.max_inflight,
+                    "max_queue_depth": self.config.backends[name].max_queue_depth,
                 }
                 for name, backend in self.backends.items()
             },
@@ -285,6 +287,17 @@ class GatewayService:
     # ------------------------------------------------------------------ backend slots and calls
     async def _acquire_slot(self, backend_name: str) -> None:
         semaphore = self._semaphores[backend_name]
+        queue_limit = self.config.backends[backend_name].max_queue_depth
+        if queue_limit is not None and semaphore.locked() and self._queued[backend_name] >= queue_limit:
+            raise GatewayError(
+                f"Backend {backend_name!r} is busy and its admission queue is full. Retry shortly.",
+                status_code=429,
+                error_type="rate_limit_error",
+                code="queue_full",
+                retryable=True,
+                headers={"Retry-After": "1"},
+            )
+        self._queued[backend_name] += 1
         try:
             async with asyncio.timeout(self.config.gateway.queue_timeout_s):
                 await semaphore.acquire()
@@ -295,7 +308,10 @@ class GatewayService:
                 error_type="server_error",
                 code="queue_timeout",
                 retryable=True,
+                headers={"Retry-After": "1"},
             ) from exc
+        finally:
+            self._queued[backend_name] -= 1
 
     def _release_slot(self, backend_name: str) -> None:
         self._semaphores[backend_name].release()

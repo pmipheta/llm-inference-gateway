@@ -64,6 +64,7 @@ class MockSettings(StrictModel):
 class BackendSettings(StrictModel):
     type: Literal["openai_http", "mock"]
     max_inflight: int = Field(default=8, ge=1)
+    max_queue_depth: int | None = Field(default=None, ge=0)
     openai: OpenAISettings | None = None
     mock: MockSettings = Field(default_factory=MockSettings)
 

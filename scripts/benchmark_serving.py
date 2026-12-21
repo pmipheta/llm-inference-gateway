@@ -203,11 +203,11 @@ def main() -> int:
              "| Concurrency | Success | TTFT p50 | TTFT p95 | End-to-end p50 | End-to-end p95 | Decode tok/s p50 | Aggregate tok/s | Req/s |",
              "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for row in levels:
-        lines.append(f"| {row['concurrency']} | {row['success']}/{row['requests']} | {row['ttft_p50_ms']:.1f} ms | {row['ttft_p95_ms']:.1f} ms | {row['end_to_end_p50_ms']:.1f} ms | {row['end_to_end_p95_ms']:.1f} ms | {row['decode_tokens_per_s_p50']:.2f} | {row['aggregate_output_tokens_per_s']:.2f} | {row['requests_per_s']:.3f} |")
+        lines.append(f"| {row['concurrency']} | {row['success']}/{row['requests']} | {row.get('rejected_queue_full', 0)} | {row['ttft_p50_ms']:.1f} ms | {row['ttft_p95_ms']:.1f} ms | {row['end_to_end_p50_ms']:.1f} ms | {row['end_to_end_p95_ms']:.1f} ms | {row['decode_tokens_per_s_p50']:.2f} | {row['aggregate_output_tokens_per_s']:.2f} | {row['requests_per_s']:.3f} |")
     lines += ["", "All latencies include Gateway overhead. Prompts are unique per request, so the response cache is bypassed on purpose."]
     Path(args.output_md).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote", out, args.output_md)
-    return 0 if all(row["errors"] == 0 for row in levels) else 1
+    return 0 if all(row["errors"] == row.get("rejected_queue_full", 0) for row in levels) else 1
 
 
 if __name__ == "__main__":
