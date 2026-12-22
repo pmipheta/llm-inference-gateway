@@ -134,6 +134,7 @@ def test_demo_ui_has_auto_document_mode():
     html = (Path(__file__).resolve().parents[1] / "src" / "llm_gateway" / "static" / "demo.html").read_text(encoding="utf-8")
     assert 'id="answerMode"' in html and 'id="docUpload"' in html
     assert "useDocs=true" in html and "/v1/rag/query" in html and "uploaded docs ·" in html
+    assert "documents loaded · no model call" in html
 
 
 def test_duplicate_upload_and_nested_quote_json_rejected():
