@@ -127,3 +127,9 @@ def test_document_api_upload_query_and_delete():
             assert deleted.status_code == 200
             missing = client.post("/v1/rag/query", json={"collection": "finance", "question": "Refund?"})
             assert missing.status_code == 404
+
+
+def test_demo_ui_has_auto_document_mode():
+    html = (Path(__file__).resolve().parents[1] / "src" / "llm_gateway" / "static" / "demo.html").read_text(encoding="utf-8")
+    assert 'id="answerMode"' in html and 'id="docUpload"' in html
+    assert "useDocs=true" in html and "/v1/rag/query" in html and "uploaded docs ·" in html
