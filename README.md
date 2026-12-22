@@ -251,7 +251,7 @@ All 8 measured requests succeeded. Prompt processing stays around 790–840 tok/
 
 ### Uploaded-document RAG (Gateway document store)
 
-The Gateway can now learn from files you upload — no separate AskData process needed. Use the **Uploaded documents** panel in the demo sidebar, or the API. The demo has an answer-mode selector: **auto — docs if uploaded** (default; normal Send automatically uses RAG when the selected collection has documents), **normal chat**, or **uploaded docs only**. In auto mode the chat reply shows `uploaded docs · filename · answered · latency`.
+The Gateway can now learn from files you upload — no separate AskData process needed. Use the **Uploaded documents** panel in the demo sidebar, or the API. The demo has an answer-mode selector: **auto — docs if uploaded** (default; normal Send automatically uses RAG when the selected collection has documents), **normal chat**, or **uploaded docs only**. In auto mode the chat reply shows `uploaded docs · filename · answered · latency`. Meta questions such as “do you see my resume?” are recognized as document-presence checks and answered clearly with the loaded-document confirmation instead of a generic insufficient-evidence refusal. Generic insufficient RAG answers also name the searched documents.
 
 ```powershell
 # upload .md / .markdown / .txt / .pdf into a collection (default collection if omitted)

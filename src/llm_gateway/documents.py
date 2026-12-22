@@ -229,4 +229,13 @@ class DocumentRagService:
         collection = validate_collection(collection)
         kb, retriever = self._index(collection)
         rag = RagService(client=self.client, knowledge_base=kb, top_k=max(1, min(10, top_k)), retrieval_mode="hybrid", hybrid_retriever=retriever)
-        return rag.answer(question, max_tokens=max_tokens)
+        result = rag.answer(question, max_tokens=max_tokens)
+        if not result.answered:
+            documents = self.store.list_documents(collection)
+            names = ", ".join(d["filename"] for d in documents[:8])
+            result.answer = (
+                f"I searched {len(documents)} uploaded document(s) in collection '{collection}' ({names}) "
+                "but did not find enough evidence to answer that question. "
+                "Try asking about a specific fact or passage in the document."
+            )
+        return result
