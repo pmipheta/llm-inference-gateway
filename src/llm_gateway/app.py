@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import json
@@ -11,12 +12,15 @@ import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from pydantic import BaseModel, Field
 
 from . import __version__
+from .agents.client import GatewayModelClient, ModelClientError
 from .config import GatewayConfig, load_gateway_config
+from .documents import DocumentError, DocumentRagService, DocumentStore
 from .errors import AuthenticationError, GatewayError
 from .schemas import ChatCompletionRequest
 from .service import GatewayService
@@ -24,6 +28,13 @@ from .service import GatewayService
 logger = logging.getLogger("llm_gateway")
 _TRACE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "demo.mock.yaml"
+
+
+class RagQueryRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    collection: str = Field(default="default", min_length=1, max_length=48, pattern=r"^[A-Za-z0-9_-]+$")
+    top_k: int = Field(default=5, ge=1, le=10)
+    max_tokens: int = Field(default=384, ge=32, le=1024)
 
 
 def resolve_client_id(request: Request, service: GatewayService) -> str:
@@ -48,6 +59,7 @@ def create_app(
     config: GatewayConfig | None = None,
     *,
     service: GatewayService | None = None,
+    document_service: DocumentRagService | None = None,
 ) -> FastAPI:
     if service is None:
         if config is None:
@@ -70,6 +82,21 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.service = active_service
+    document_service_ref = document_service
+
+    def get_documents() -> DocumentRagService:
+        nonlocal document_service_ref
+        if document_service_ref is None:
+            host = active_service.config.server.host
+            if host in {"0.0.0.0", "::"}:
+                host = "127.0.0.1"
+            base_url = f"http://{host}:{active_service.config.server.port}"
+            keys = active_service.config.server.api_keys
+            client = GatewayModelClient(base_url=base_url, api_key=keys[0] if keys else None)
+            document_service_ref = DocumentRagService(DocumentStore(), client=client)
+        return document_service_ref
+
+    app.state.document_service = document_service
 
     @app.middleware("http")
     async def request_id_middleware(request: Request, call_next):
@@ -111,6 +138,8 @@ def create_app(
             "demo": "/demo",
             "health": "/health",
             "chat_completions": "/v1/chat/completions",
+            "documents": "/v1/documents",
+            "rag_query": "/v1/rag/query",
         }
 
     @app.get("/demo", include_in_schema=False)
@@ -142,6 +171,48 @@ def create_app(
             "X-Accel-Buffering": "no",
         }
         return StreamingResponse(reply.stream, media_type="text/event-stream", headers=headers)
+
+
+    @app.post("/v1/documents")
+    async def upload_document(
+        file: UploadFile = File(...), collection: str = Form("default"), title: str | None = Form(None)  # noqa: B008
+    ):
+        content = await file.read(10 * 1024 * 1024 + 1)
+        try:
+            document = get_documents().store.add_document(collection, file.filename or "document.txt", content, title)
+        except DocumentError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"document": document, "collection": collection}
+
+    @app.get("/v1/documents")
+    async def list_documents(collection: str | None = None) -> dict:
+        try:
+            documents = get_documents().store.list_documents(collection)
+        except DocumentError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"collection": collection or "all", "documents": documents}
+
+    @app.delete("/v1/documents/{doc_id}")
+    async def delete_document(doc_id: str) -> dict:
+        try:
+            document = get_documents().store.delete_document(doc_id)
+        except DocumentError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return {"deleted": document}
+
+    @app.post("/v1/rag/query")
+    async def rag_query(payload: RagQueryRequest) -> dict:
+        try:
+            answer = await asyncio.to_thread(
+                get_documents().answer, payload.collection, payload.question, top_k=payload.top_k, max_tokens=payload.max_tokens
+            )
+        except DocumentError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ModelClientError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        result = answer.as_dict()
+        result["collection"] = payload.collection
+        return result
 
     @app.get("/metrics")
     async def metrics() -> PlainTextResponse:

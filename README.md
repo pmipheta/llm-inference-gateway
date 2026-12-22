@@ -249,6 +249,29 @@ Sequential cold-cache streaming on strong-only Qwen2.5-14B Q5_K_M, 4 slots, 2457
 
 All 8 measured requests succeeded. Prompt processing stays around 790–840 tok/s after warmup, while TTFT grows roughly linearly with prompt length and per-stream decode slows as KV context grows (21.3→9.75 tok/s). At ~5658 tokens only ~486 tokens remain in the 6144-token per-slot budget for output; larger RAG prompts need a larger context budget or fewer slots. A prompt near the slot limit can succeed, but this is a capacity boundary, not comfortable headroom. Raw: [reports/long_context_benchmark.json](reports/long_context_benchmark.json), [report](reports/long_context_benchmark.md).
 
+### Uploaded-document RAG (Gateway document store)
+
+The Gateway can now learn from files you upload — no separate AskData process needed. Use the **Uploaded documents** panel in the demo sidebar, or the API:
+
+```powershell
+# upload .md / .markdown / .txt / .pdf into a collection (default collection if omitted)
+curl.exe -F "file=@data/sample_documents/refund_policy.md" -F "collection=default" http://127.0.0.1:8000/v1/documents
+
+# list / delete
+curl.exe "http://127.0.0.1:8000/v1/documents?collection=default"
+curl.exe -X DELETE http://127.0.0.1:8000/v1/documents/doc-e1a19cd79cd8
+
+# ask over the uploaded documents
+curl.exe -X POST http://127.0.0.1:8000/v1/rag/query -H "Content-Type: application/json" -d "{\"collection\":\"default\",\"question\":\"How long do customers have to request a refund?\"}"
+```
+
+- Text and selectable PDF pages are extracted (PDF page numbers retained); scanned image-only PDFs need OCR and are rejected clearly.
+- Chunks ~500 chars with 80 overlap; hybrid BM25 + local dense embeddings + RRF; per-collection persistent JSON under ignored `data/documents/`.
+- Limits: 10 MB per document, 100 PDF pages, 50 documents per collection. Collections are 1–48 letters/digits/underscore/hyphen.
+- Answers use the same evidence protocol: JSON answer + citations + verbatim quotes; one repair then honest refusal. Citation IDs look like `doc-e1a19cd79cd8-c0`.
+- Live verification: uploaded `data/sample_documents/refund_policy.md` and asked about refund timing. Response: 45 days / refunded within 5 business days, answered=true, attempts=1, retrieval_mode=hybrid, source `refund_policy.md`.
+- Tests: `tests/test_document_rag.py` covers upload/list/delete, PDF page metadata, validation, API, and cited query. Full Gateway suite: **1262 passed**.
+
 ## 1. What is in this repository?
 
 | Area | What it does |
