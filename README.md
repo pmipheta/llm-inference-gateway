@@ -270,7 +270,9 @@ curl.exe -X POST http://127.0.0.1:8000/v1/rag/query -H "Content-Type: applicatio
 - Limits: 10 MB per document, 100 PDF pages, 50 documents per collection. Collections are 1–48 letters/digits/underscore/hyphen.
 - Answers use the same evidence protocol: JSON answer + citations + verbatim quotes; one repair then honest refusal. Citation IDs look like `doc-e1a19cd79cd8-c0`.
 - Live verification: uploaded `data/sample_documents/refund_policy.md` and asked about refund timing. Response: 45 days / refunded within 5 business days, answered=true, attempts=1, retrieval_mode=hybrid, source `refund_policy.md`.
-- Tests: `tests/test_document_rag.py` covers upload/list/delete, PDF page metadata, validation, API, and cited query. Full Gateway suite: **1263 passed**.
+- Also live-tested an uploaded `prince_resume.pdf` (8 chunks): skills and candidate-name questions answered with citations on attempt 1 after fixing quote validation for adjacent cited chunks. Duplicate uploads are deduplicated by SHA-256 and ignored in retrieval.
+- Document RAG default output budget is 768 tokens so evidence JSON is not truncated; the parser now rejects nested `{id,quote}` objects as if they were the top-level RAG reply.
+- Tests: `tests/test_document_rag.py` covers upload/list/delete, PDF page metadata, validation, API, and cited query. Full Gateway suite: **1265 passed**.
 
 ## 1. What is in this repository?
 

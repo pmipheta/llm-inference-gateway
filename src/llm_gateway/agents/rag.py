@@ -44,10 +44,13 @@ def _extract_json(text: str) -> dict[str, Any]:
     if fence:
         candidates.append(fence.group(1).strip())
     candidates.append(text.strip())
+    def looks_like_rag_reply(value: Any) -> bool:
+        return isinstance(value, dict) and any(key in value for key in ("answer", "citations", "quotes", "insufficient"))
+
     for candidate in candidates:
         try:
             value = json.loads(candidate)
-            if isinstance(value, dict):
+            if looks_like_rag_reply(value):
                 return value
         except json.JSONDecodeError:
             pass
@@ -56,11 +59,11 @@ def _extract_json(text: str) -> dict[str, Any]:
         if char == "{":
             try:
                 value, _ = decoder.raw_decode(text[index:])
-                if isinstance(value, dict):
+                if looks_like_rag_reply(value):
                     return value
             except json.JSONDecodeError:
                 pass
-    raise ValueError("reply was not a JSON object")
+    raise ValueError("reply was not a complete JSON RAG object (truncated or nested object only)")
 
 
 class RagService:
@@ -125,7 +128,27 @@ class RagService:
                         cid = str(item.get("id", "")).strip()
                         quote = re.sub(r"\s+", " ", str(item.get("quote", ""))).strip().casefold()
                         source = next((hit for hit in hits if str(hit["doc_id"]) == cid), None)
-                        if source is None or len(quote) < 20 or quote not in re.sub(r"\s+", " ", source["text"]).strip().casefold():
+                        source_ok = source is not None and quote in re.sub(r"\s+", " ", source["text"]).strip().casefold()
+                        if not source_ok and source is not None:
+                            match = re.match(r"^(.*)-c(\d+)$", cid)
+                            if match:
+                                base = match.group(1)
+                                pieces = []
+                                for hit in hits:
+                                    hm = re.match(r"^(.*)-c(\d+)$", str(hit["doc_id"]))
+                                    if hm and hm.group(1) == base and str(hit["doc_id"]) in cited:
+                                        pieces.append((int(hm.group(2)), re.sub(r"\s+", " ", str(hit["text"])).strip().casefold()))
+                                pieces.sort()
+                                combined = ""
+                                for _, piece in pieces:
+                                    overlap = 0
+                                    for size in range(min(len(combined), len(piece)), 19, -1):
+                                        if combined.endswith(piece[:size]):
+                                            overlap = size
+                                            break
+                                    combined += piece[overlap:]
+                                source_ok = quote in combined
+                        if source is None or len(quote) < 20 or not source_ok:
                             quotes_ok = False
                             break
                         quote_ids.add(cid)

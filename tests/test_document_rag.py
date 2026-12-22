@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import pytest
 from conftest import FakeBackend, make_config
 from fastapi.testclient import TestClient
 
@@ -133,3 +134,50 @@ def test_demo_ui_has_auto_document_mode():
     html = (Path(__file__).resolve().parents[1] / "src" / "llm_gateway" / "static" / "demo.html").read_text(encoding="utf-8")
     assert 'id="answerMode"' in html and 'id="docUpload"' in html
     assert "useDocs=true" in html and "/v1/rag/query" in html and "uploaded docs ·" in html
+
+
+def test_duplicate_upload_and_nested_quote_json_rejected():
+    from llm_gateway.agents.rag import _extract_json
+    with tempfile.TemporaryDirectory() as tmp:
+        store = DocumentStore(Path(tmp))
+        a = store.add_document("resume", "resume.md", b"Python, Docker, FastAPI and LLM serving experience.")
+        b = store.add_document("resume", "resume.md", b"Python, Docker, FastAPI and LLM serving experience.")
+        assert b["id"] == a["id"] and b.get("duplicate") is True
+        assert len(store.knowledge_documents("resume")) == a["chunk_count"]
+    with pytest.raises(ValueError):
+        _extract_json('{"id": "doc-x-c0", "quote": "a nested quote object"}')
+
+
+def test_quote_spanning_adjacent_cited_chunks_is_accepted():
+    from llm_gateway.agents.knowledge import KnowledgeBase
+    from llm_gateway.agents.rag import RagService
+
+    with tempfile.TemporaryDirectory() as tmp:
+        store = DocumentStore(Path(tmp))
+        store.add_document("resume", "resume.txt", ("Python data engineering skills and Docker experience. " * 40).encode())
+        docs = store.knowledge_documents("resume")
+        assert len(docs) >= 2
+        normalized = [re.sub(r"\s+", " ", d["text"]).strip().casefold() for d in docs[:2]]
+        combined = normalized[0]
+        for piece in normalized[1:]:
+            overlap = 0
+            for size in range(min(len(combined), len(piece)), 19, -1):
+                if combined.endswith(piece[:size]):
+                    overlap = size
+                    break
+            combined += piece[overlap:]
+        hits = [{"id": d["id"], "doc_id": d["id"], "title": d["title"], "url": d["url"], "text": d["text"], "score": 0.03} for d in docs[:2]]
+
+        class Retriever:
+            def search(self, query, k=5, *, mode="hybrid"):
+                return hits
+
+        class MergedClient:
+            def complete(self, messages, tier, *, max_tokens=512, temperature=0.0):
+                payload = {"answer": f"Skills include Python [{docs[0]['id']}]", "citations": [docs[0]["id"], docs[1]["id"]],
+                           "quotes": [{"id": docs[0]["id"], "quote": combined}], "insufficient": False}
+                return ModelReply(text=json.dumps(payload), model="fake", tier=tier, latency_ms=1.0)
+
+        service = RagService(client=MergedClient(), knowledge_base=KnowledgeBase(docs), top_k=2, retrieval_mode="hybrid", hybrid_retriever=Retriever())
+        result = service.answer("What skills are listed?")
+        assert result.answered is True and result.attempts == 1
