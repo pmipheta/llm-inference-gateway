@@ -1,6 +1,7 @@
 """Uploaded-document RAG: persistent per-collection store and query service."""
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -140,13 +141,18 @@ class DocumentStore:
                 chunks.append({"text": piece, "page": page_number})
         if not chunks:
             raise DocumentError("The document has no readable text.")
+        digest = hashlib.sha256(content).hexdigest()
         with self._lock:
             docs = self._load(collection)
+            for existing in docs:
+                existing_digest = existing.get("sha256") or hashlib.sha256("\n".join(c["text"] for c in existing["chunks"]).encode("utf-8")).hexdigest()
+                if existing_digest == digest or (existing["filename"] == filename and [c["text"] for c in existing["chunks"]] == [c["text"] for c in chunks]):
+                    return {**_public(existing), "duplicate": True}
             if len(docs) >= MAX_DOCUMENTS_PER_COLLECTION:
                 raise DocumentError(f"Maximum {MAX_DOCUMENTS_PER_COLLECTION} documents per collection.")
             doc_id = "doc-" + uuid.uuid4().hex[:12]
             doc = {"id": doc_id, "collection": collection, "filename": filename, "title": (title or Path(filename).stem).strip()[:120] or doc_id,
-                   "added_at": datetime.now(UTC).isoformat(), "pages": len(pages), "char_count": char_count, "chunks": chunks}
+                   "sha256": digest, "added_at": datetime.now(UTC).isoformat(), "pages": len(pages), "char_count": char_count, "chunks": chunks}
             docs.append(doc)
             self._save(collection, docs)
             return _public(doc)
@@ -184,7 +190,12 @@ class DocumentStore:
     def knowledge_documents(self, collection: str) -> list[dict[str, str]]:
         docs = self._load(validate_collection(collection))
         out: list[dict[str, str]] = []
+        seen: set[str] = set()
         for doc in docs:
+            signature = doc.get("sha256") or hashlib.sha256("\n".join(c["text"] for c in doc["chunks"]).encode("utf-8")).hexdigest()
+            if signature in seen:
+                continue
+            seen.add(signature)
             for index, chunk in enumerate(doc["chunks"]):
                 page = chunk.get("page")
                 title = doc["filename"] + (f" (page {page})" if page else "")
@@ -214,7 +225,7 @@ class DocumentRagService:
         self._cache[collection] = (signature, kb, retriever)
         return kb, retriever
 
-    def answer(self, collection: str, question: str, *, top_k: int = 5, max_tokens: int = 384):
+    def answer(self, collection: str, question: str, *, top_k: int = 5, max_tokens: int = 768):
         collection = validate_collection(collection)
         kb, retriever = self._index(collection)
         rag = RagService(client=self.client, knowledge_base=kb, top_k=max(1, min(10, top_k)), retrieval_mode="hybrid", hybrid_retriever=retriever)

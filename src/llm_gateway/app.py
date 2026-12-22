@@ -34,7 +34,7 @@ class RagQueryRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     collection: str = Field(default="default", min_length=1, max_length=48, pattern=r"^[A-Za-z0-9_-]+$")
     top_k: int = Field(default=5, ge=1, le=10)
-    max_tokens: int = Field(default=384, ge=32, le=1024)
+    max_tokens: int = Field(default=768, ge=32, le=1024)
 
 
 def resolve_client_id(request: Request, service: GatewayService) -> str:
