@@ -251,7 +251,7 @@ All 8 measured requests succeeded. Prompt processing stays around 790–840 tok/
 
 ### Uploaded-document RAG (Gateway document store)
 
-The Gateway can now learn from files you upload — no separate AskData process needed. Use the **Uploaded documents** panel in the demo sidebar, or the API:
+The Gateway can now learn from files you upload — no separate AskData process needed. Use the **Uploaded documents** panel in the demo sidebar, or the API. The demo has an answer-mode selector: **auto — docs if uploaded** (default; normal Send automatically uses RAG when the selected collection has documents), **normal chat**, or **uploaded docs only**. In auto mode the chat reply shows `uploaded docs · filename · answered · latency`.
 
 ```powershell
 # upload .md / .markdown / .txt / .pdf into a collection (default collection if omitted)
@@ -270,7 +270,7 @@ curl.exe -X POST http://127.0.0.1:8000/v1/rag/query -H "Content-Type: applicatio
 - Limits: 10 MB per document, 100 PDF pages, 50 documents per collection. Collections are 1–48 letters/digits/underscore/hyphen.
 - Answers use the same evidence protocol: JSON answer + citations + verbatim quotes; one repair then honest refusal. Citation IDs look like `doc-e1a19cd79cd8-c0`.
 - Live verification: uploaded `data/sample_documents/refund_policy.md` and asked about refund timing. Response: 45 days / refunded within 5 business days, answered=true, attempts=1, retrieval_mode=hybrid, source `refund_policy.md`.
-- Tests: `tests/test_document_rag.py` covers upload/list/delete, PDF page metadata, validation, API, and cited query. Full Gateway suite: **1262 passed**.
+- Tests: `tests/test_document_rag.py` covers upload/list/delete, PDF page metadata, validation, API, and cited query. Full Gateway suite: **1263 passed**.
 
 ## 1. What is in this repository?
 
