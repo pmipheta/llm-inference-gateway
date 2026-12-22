@@ -132,10 +132,12 @@ def test_document_api_upload_query_and_delete():
 
 def test_demo_ui_has_auto_document_mode():
     html = (Path(__file__).resolve().parents[1] / "src" / "llm_gateway" / "static" / "demo.html").read_text(encoding="utf-8")
-    assert 'id="answerMode"' in html and 'id="docUpload"' in html
-    assert "useDocs=true" in html and "/v1/rag/query" in html and "uploaded docs ·" in html
+    assert 'id="docUpload"' in html and 'id="docFile"' in html
+    assert "const coll='default'" in html and "/v1/rag/query" in html and "uploaded docs ·" in html
     assert "documents loaded · no model call" in html
-    assert "if(dd.answered)" in html and "auto — docs, then normal chat" in html
+    assert "if(dd.answered)" in html and "try{ const res=await fetch('/v1/chat/completions'" in html
+    for removed in ('id="answerMode"', 'id="docAsk"', 'id="docCollection"', 'id="docAnswer"', 'Ask docs'):
+        assert removed not in html
 
 
 def test_duplicate_upload_and_nested_quote_json_rejected():
