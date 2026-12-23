@@ -7,7 +7,7 @@
 *The video walks through the architecture, bounded admission control, slot scaling, sustained mixed load, the Vulkan vs ROCm bake-off, and long-context boundaries. All charts use real measured data from this repo.*
 
 
-[![CI](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml) · [Portfolio site](https://pmipheta.github.io/llm-inference-gateway/)
+[![CI](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/pmipheta/llm-inference-gateway/actions/workflows/ci.yml) · [Project site](https://pmipheta.github.io/llm-inference-gateway/)
 
 **New to this project? Start with [PROJECT_GUIDE.md](PROJECT_GUIDE.md)** — a plain-English walkthrough with architecture diagrams, results, commands and a glossary.
 
@@ -23,12 +23,12 @@
 
 See [PROJECT_GUIDE.md](PROJECT_GUIDE.md) for the full plain-English explanation.
 
-**Portfolio deployment:** the public GitHub Pages site is a static showcase and does not require your PC to be online. The interactive chat UI is served locally at http://127.0.0.1:8000/demo while the strong-only stack is running.
+**Public site:** the GitHub Pages site is a static project showcase and does not require your PC to be online. The interactive chat UI is served locally at http://127.0.0.1:8000/demo while the strong-only stack is running.
 
-![Portfolio site preview](docs/screenshots/portfolio.png)
+![Project site preview](docs/screenshots/portfolio.png)
 ![Browser chat UI preview](docs/screenshots/chat-demo.png)
 
-A production-minded, portfolio-ready **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
+A production-minded **LLM inference gateway** with cost-aware tiered routing, exact response caching, per-client rate limiting, bounded concurrency, retries, timeout fallback, SSE streaming, and Prometheus-style metrics. It ships with a deterministic **evaluation harness**, a **learned router** trained from dev-split results, a **closed-loop load tester**, and a report generator.
 
 Built and verified on a real **AMD Radeon RX 9060 XT 16 GB** on Windows. **Both GPU paths work:** native ROCm/PyTorch and faster llama.cpp Vulkan. Current local product mode is **strong-only**: one Qwen2.5-14B Q5_K_M Vulkan llama.cpp server (context 24,576 split across 4 slots of 6,144) plus Gateway on port 8000. The optional/experimental three-tier stack (small Qwen2.5-0.5B Q4_K_M, medium Qwen2.5-3B Q4_K_M, strong Qwen2.5-14B Q5_K_M) remains available through scripts/start_vulkan_product.ps1 and configs/vulkan.yaml. After evaluation on a frozen 200-item realistic public benchmark, the **quality-first default is always-strong**: 70.5% vs rules 69.5%, learned_v2 69.0%, learned_v3 55.5%, learned_v3_quality 70.0%, new realistic-dev learned_v4 69.5%, real-dev calibrated confidence cascades 68.5%. Synthetic 100-prompt results had favored learned_v2 (81% at 275 ms) but did not generalize. A realistic 500-example dev set from separate public splits is in eval/datasets/real_dev_500.jsonl. Grounded Auto reached 78.5% on the frozen benchmark. See [docs/REALISTIC_BENCHMARK.md](docs/REALISTIC_BENCHMARK.md), [reports/real_bench/README.md](reports/real_bench/README.md), [reports/real_dev/README.md](reports/real_dev/README.md), [docs/ROUTER_V3.md](docs/ROUTER_V3.md), [docs/OPTION_B_3TIER.md](docs/OPTION_B_3TIER.md), [docs/ROCM_GPU_FIX.md](docs/ROCM_GPU_FIX.md), and the historical [CPU-fallback report](reports/cpu_fallback/REPORT.md).
 
@@ -531,9 +531,9 @@ artifacts/router_dev_report.json  dev OOF router selection report (measured)
 tests/                        pytest suite
 ```
 
-## 9. Honest limitations
+## 9. Operational scope and limitations
 
-This is a single-process portfolio system, not a hardened multi-tenant production deployment. In-memory cache and rate limits are per process; use Redis or another shared store for replicas. The local engine is deliberately simple eager Transformers with no continuous batching and is CPU-fallback for the complete reported evaluation due to the GPU driver fault. Always-strong is a measured baseline, not an oracle. The synthetic 200-prompt verifiable suite is small and not a general leaderboard; confidence intervals are wide. See the report for full threats to validity.
+Deployment scope: one Gateway process serving a local Radeon GPU with a strong-only 14B Vulkan llama.cpp backend. In-memory cache and rate limits are per process; use Redis or another shared store for multi-replica deployments. The local Transformers engine is an eager implementation without continuous batching and is retained as an alternative path. Always-strong is a measured baseline, not an oracle. The frozen 200-prompt verifiable suite is small and not a general leaderboard; confidence intervals are wide. See the report for full threats to validity.
 
 ## 10. License
 
