@@ -2,7 +2,7 @@
 
 Local-first, OpenAI-compatible LLM serving on an **AMD Radeon RX 9060 XT 16 GB**. One Gateway for Qwen2.5 chat, streaming, routing, caching, verified math/code tools, RAG and evaluation.
 
-[Project site](https://pmipheta.github.io/llm-inference-gateway/) · [Local demo](http://127.0.0.1:8000/demo) · [API docs](http://127.0.0.1:8000/docs) · [Narrated demo](site/assets/demo.mp4)
+[Project site](https://pmipheta.github.io/llm-inference-gateway/) · [Local demo](http://127.0.0.1:8000/demo) · [API docs](http://127.0.0.1:8000/docs)
 
 ![Gateway demo UI](docs/screenshots/chat-demo.png)
 
