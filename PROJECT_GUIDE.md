@@ -84,7 +84,7 @@ These workflows still call the gateway for model generation. The gateway remains
 | docs/ | design notes, testing, deployment, diagrams, project history |
 | site/ | static portfolio page deployed by GitHub Pages |
 | src/llm_gateway/static/demo.html | local browser chat UI served at /demo |
-| tests/ | 1,250 automated tests |
+| tests/ | 1,265 automated tests |
 
 ---
 
@@ -105,8 +105,8 @@ There are two GPU runtimes in the project:
 
 The strong-only quality mode runs only the 14B model with:
 
-- context **12288** total
-- **2 slots** → 6144 tokens per slot
+- context **24576** total
+- **4 slots** → 6144 tokens per slot
 - gateway on port 8000
 - default policy **always_strong**
 - about **12.92 GiB** dedicated VRAM including desktop usage
@@ -290,7 +290,7 @@ Other measured results:
 - Verified math: **82.5%** vs strong **35%**
 - Verified code tracing: **100%** vs strong **50%**
 - RAG demo: **12/12** retrieval hit@3 and **12/12** expected citations
-- Strong-only Qwen2.5 mode: context 12288, 2 slots, default always_strong
+- Strong-only Qwen2.5 mode: context 24576, 4 slots, default always_strong
 - Qwen3-14B Q4_K_M candidate: 72.5% vs old 70.5%, but it regressed knowledge/classification and verified-math examples, so the old Qwen2.5 model was kept
 
 Raw reports live in reports/. The README and docs/GROUNDED_AUTO.md summarize the decisions.
@@ -299,11 +299,11 @@ Raw reports live in reports/. The README and docs/GROUNDED_AUTO.md summarize the
 
 ## 13. Tests and CI
 
-The project has **1,250 passing tests** and runs them in about 6–7 seconds with no GPU or network required.
+The project has **1,265 passing tests** and runs them in about 6–7 seconds with no GPU or network required.
 
 Breakdown:
 
-- 110 hand-written unit/contract tests for gateway, cache, routing, API, agents, evaluation, RAG, verified tools, UI
+- 125 hand-written unit/contract tests for gateway, cache, routing, API, agents, evaluation, RAG, verified tools, UI
 - 1,140 deterministic matrix cases:
   - 700 dataset item contract checks
   - 200 calculator oracle cases
@@ -373,7 +373,7 @@ To run the three-tier routing mode, use scripts/start_vulkan_product.ps1 after s
 - RAG with citations
 - verified math/code tools
 - Grounded Auto with +8 point benchmark gain
-- 1,250 tests and green CI
+- 1,265 tests and green CI
 - colorful portfolio site and local browser demo
 - extensive reports and honest negative results
 

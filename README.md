@@ -10,7 +10,7 @@ Local-first, OpenAI-compatible LLM serving on an **AMD Radeon RX 9060 XT 16 GB**
 
 - Serves **Qwen2.5-14B-Instruct Q5_K_M** locally through llama.cpp Vulkan
 - Exposes an **OpenAI-compatible API** with streaming SSE and token usage
-- Supports tiered routing, learned routers and **Grounded Auto** task routing
+- Supports optional tiered routing, learned routers and **Grounded Auto** task routing
 - Runs **hybrid RAG** and **uploaded-document RAG** with citations/quote audit
 - Adds verified math, safe code tracing and a planner→worker→reviewer agent team
 - Includes exact caching, rate limits, admission control, retries and metrics
@@ -53,10 +53,12 @@ The repo also contains the **optional three-tier** stack: small Qwen2.5-0.5B, me
 | Grounded Auto · frozen 200-item benchmark | **78.5%** (157/200) |
 | Verified math · GSM8K sample | **82.5%** |
 | Verified code tracing | **100%** |
-| Vulkan vs ROCm PyTorch · c=8 | **157.5 vs 25.4 tok/s** |
-| Admission control · p95 TTFT at c=8 | **11.9 s → 4.3 s** |
+| Vulkan vs ROCm PyTorch · Qwen2.5-3B, c=8 | **157.5 vs 25.4 aggregate tok/s** |
+| Admission control · 14B, c=8 | p95 TTFT **11.9 s → 4.3 s** among accepted requests; **4/8 rejected** (baseline 8/8 accepted) |
 | Long-context validation | ~**5,658 prompt tokens** |
 | Test suite | **1,265 passed** |
+
+The throughput row is a separate Qwen2.5-3B comparison (Vulkan Q4_K_M vs bfloat16 PyTorch/ROCm), not 14B throughput. The admission-control row compares short runs on different gateway commits; its p95 TTFT is among the four accepted requests.
 
 Benchmarks are in [reports](reports); methodology is in [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/REALISTIC_BENCHMARK.md](docs/REALISTIC_BENCHMARK.md).
 

@@ -1,5 +1,5 @@
 # Optimized Option B: three-tier AMD Vulkan GPU configuration on a Radeon RX 9060 XT 16 GB.
-# Default auto policy: learned_v2 (TF-IDF + handcrafted features, confidence-gated).
+# Default auto policy: always_strong (quality-first). learned_v2 and the other learned routers remain optional.
 # route:rules remains available as the cheaper keyword-rule policy.
 #   small  = Qwen2.5-0.5B-Instruct Q4_K_M  (fast extraction/formatting)   port 8001
 #   medium = Qwen2.5-3B-Instruct   Q4_K_M  (classification/simple QA)     port 8002
