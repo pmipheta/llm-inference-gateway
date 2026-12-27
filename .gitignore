@@ -27,3 +27,6 @@ artifacts/agent_feedback*.jsonl
 artifacts/agent_feedback*.report.json
 
 data/documents/
+
+# Generated runtime/evidence outputs (tracked evidence under artifacts/ stays tracked)
+/artifacts/
